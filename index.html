@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISSION: AIIMS DELHI 2027</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0f1d;
+            color: #ffffff;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .container {
+            text-align: center;
+            background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+            padding: 3.5rem 4rem;
+            border-radius: 24px;
+            border: 2px solid #00d2ff;
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.15);
+            max-width: 1000px;
+            width: 95%;
+        }
+        .target-badge {
+            display: inline-block;
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid #00d2ff;
+            color: #00d2ff;
+            padding: 0.6rem 1.8rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .slot-title {
+            text-align: left;
+            font-size: 0.9rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 1.5rem 0 0.5rem 0.5rem;
+        }
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .time-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.8rem 1rem;
+            border-radius: 16px;
+        }
+        .number {
+            font-size: 3.2rem;
+            font-weight: 700;
+            font-family: 'Consolas', monospace;
+            color: #00d2ff;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        .label {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+        .btn-setup {
+            background: #00d2ff;
+            color: #0a0f1d;
+            border: none;
+            padding: 0.9rem 2.5rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+            margin-top: 2rem;
+        }
+        .btn-setup:hover {
+            transform: scale(1.03);
+            background: #00bfe6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="target-badge">NEET UG 2027 TARGET</div>
+    <h1>MISSION: AIIMS DELHI</h1>
+    
+    <div class="slot-title">🗓️ Slot 1: Absolute Calendar Balance</div>
+    <div class="timer-grid">
+        <div class="time-box">
+            <div class="number" id="absMonths">00</div>
+            <div class="label">Total Months Left</div>
+        </div>
+        <div class="time-box">
+            <div class="number" id="absWeeks">00</div>
+            <div class="label">Total Weeks Left</div>
+        </div>
+        <div class="time-box">
+            <div class="number" id="absDays">00</div>
+            <div class="label">Total Days Left</div>
+        </div>
+    </div>
+
+    <div class="slot-title">⏱️ Slot 2: Total Running Time Left</div>
+    <div class="timer-grid">
+        <div class="time-box">
+            <div class="number" id="runningHours">0000</div>
+            <div class="label">Total Hours Left</div>
+        </div>
+        <div class="time-box">
+            <div class="number" id="clockMinutes">00</div>
+            <div class="label">Minutes Left</div>
+        </div>
+        <div class="time-box">
+            <div class="number" id="clockSeconds">00</div>
+            <div class="label">Seconds Left</div>
+        </div>
+    </div>
+
+    <button class="btn-setup" onclick="initializeSystem()">⚡ ACTIVATE HOURLY ALERTS</button>
+</div>
+
+<script>
+    const targetDate = new Date("May 2, 2027 14:00:00").getTime();
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js')
+        .then(reg => {
+            console.log('SW Registered');
+            reg.update();
+        })
+        .catch(err => console.error('SW Registration Failed:', err));
+    }
+
+    function initializeSystem() {
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({ action: 'startAutomation' });
+                    alert("System Synced! Live total running hours are active.");
+                } else {
+                    alert("System initialized! Please refresh the page once.");
+                }
+            } else {
+                alert("Please allow notification access.");
+            }
+        });
+    }
+
+    function updateLiveCounters() {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+        if (diff <= 0) return;
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const totalHours = Math.floor(totalMinutes / 60);
+        const totalDays = Math.floor(totalHours / 24);
+
+        // Slot 1: Unchanged Independent Calendar Metrics
+        const absMonths = Math.floor(totalDays / 30.44);
+        const absWeeks = Math.floor(totalDays / 7);
+        const absDays = totalDays;
+
+        // Slot 2: Continuous Total Hours alongside standard active countdown
+        const clockMinutes = totalMinutes % 60;
+        const clockSeconds = totalSeconds % 60;
+
+        // Render Slot 1
+        document.getElementById("absMonths").innerText = absMonths.toString().padStart(2, '0');
+        document.getElementById("absWeeks").innerText = absWeeks.toString().padStart(2, '0');
+        document.getElementById("absDays").innerText = absDays.toString().padStart(2, '0');
+
+        // Render Slot 2 (Shows full 7400+ running values)
+        document.getElementById("runningHours").innerText = totalHours.toLocaleString();
+        document.getElementById("clockMinutes").innerText = clockMinutes.toString().padStart(2, '0');
+        document.getElementById("clockSeconds").innerText = clockSeconds.toString().padStart(2, '0');
+    }
+    
+    setInterval(updateLiveCounters, 1000);
+    updateLiveCounters();
+</script>
+
+</body>
+</html>
