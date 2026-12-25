@@ -3,208 +3,2205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MISSION: AIIMS DELHI 2027</title>
+    <title>DR. MOHIT | MISSION AIIMS DELHI 2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-main: #020617;
+            --bg-radial-1: rgba(56, 189, 248, 0.09);
+            --bg-radial-2: rgba(234, 179, 8, 0.07);
+            --glass-bg: rgba(255, 255, 255, 0.035);
+            --glass-bg-strong: rgba(15, 23, 42, 0.84);
+            --glass-border: rgba(255, 255, 255, 0.11);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --surface-sub: rgba(255, 255, 255, 0.035);
+            --input-bg: rgba(2, 6, 23, 0.72);
+            --input-border: rgba(255, 255, 255, 0.13);
+            --neon-cyan: #00d2ff;
+            --neon-shadow: rgba(0, 210, 255, 0.45);
+        }
+
+        body.light-theme {
+            --bg-main: #eef2f6;
+            --bg-radial-1: rgba(59, 130, 246, 0.14);
+            --bg-radial-2: rgba(234, 179, 8, 0.12);
+            --glass-bg: rgba(255, 255, 255, 0.74);
+            --glass-bg-strong: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(15, 23, 42, 0.11);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --surface-sub: rgba(15, 23, 42, 0.045);
+            --input-bg: rgba(255, 255, 255, 0.92);
+            --input-border: rgba(15, 23, 42, 0.16);
+            --neon-cyan: #0284c7;
+            --neon-shadow: rgba(2, 132, 199, 0.22);
+        }
+
+        * { box-sizing: border-box; }
         body {
-            background-color: #0a0f1d;
-            color: #ffffff;
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 2rem 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 10% 8%, var(--bg-radial-1), transparent 40%),
+                radial-gradient(circle at 90% 12%, var(--bg-radial-2), transparent 38%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
         }
-        .container {
-            text-align: center;
-            background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
-            padding: 3.5rem 4rem;
-            border-radius: 24px;
-            border: 2px solid #00d2ff;
-            box-shadow: 0 0 40px rgba(0, 210, 255, 0.15);
-            max-width: 1000px;
-            width: 95%;
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-variant-numeric: tabular-nums;
         }
-        .target-badge {
-            display: inline-block;
-            background: rgba(0, 210, 255, 0.1);
-            border: 1px solid #00d2ff;
-            color: #00d2ff;
-            padding: 0.6rem 1.8rem;
-            border-radius: 50px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 1.5rem;
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
-        h1 {
-            font-size: 2.8rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 2rem;
-            background: linear-gradient(to right, #ffffff, #94a3b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .glass-strong {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
         }
-        .slot-title {
-            text-align: left;
-            font-size: 0.9rem;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin: 1.5rem 0 0.5rem 0.5rem;
+        .surface-sub {
+            background: var(--surface-sub);
+            border: 1px solid var(--glass-border);
         }
-        .timer-grid {
+        .themed-input {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+        }
+        .themed-input:focus {
+            outline: none;
+            border-color: #eab308;
+        }
+
+        .text-sec { color: var(--text-secondary); }
+        .text-mut { color: var(--text-muted); }
+
+        .calendar-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 1rem;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
         }
-        .time-box {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1.8rem 1rem;
-            border-radius: 16px;
+
+        @keyframes sparkle {
+            0% { border-color: #ffd700; box-shadow: 0 0 6px rgba(255, 215, 0, 0.7); }
+            50% { border-color: #ffffff; box-shadow: 0 0 18px rgba(255, 170, 0, 0.95); }
+            100% { border-color: #ffd700; box-shadow: 0 0 6px rgba(255, 215, 0, 0.7); }
         }
-        .number {
-            font-size: 3.2rem;
-            font-weight: 700;
-            font-family: 'Consolas', monospace;
-            color: #00d2ff;
-            text-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
-            line-height: 1;
-            margin-bottom: 0.5rem;
+        .today-sparkle {
+            animation: sparkle 1.6s infinite;
+            border: 2px solid #ffd700 !important;
+            font-weight: 900 !important;
         }
-        .label {
-            font-size: 0.8rem;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 600;
+        .selected-date {
+            border: 2px solid #3b82f6 !important;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
         }
-        .btn-setup {
-            background: #00d2ff;
-            color: #0a0f1d;
-            border: none;
-            padding: 0.9rem 2.5rem;
-            font-weight: 700;
-            border-radius: 8px;
-            cursor: pointer;
-            letter-spacing: 1px;
-            font-size: 1rem;
-            transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
-            margin-top: 2rem;
+
+        @keyframes swPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+            70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
-        .btn-setup:hover {
-            transform: scale(1.03);
-            background: #00bfe6;
+        .sw-running-pulse {
+            animation: swPulse 1.5s infinite;
         }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .road-path {
+            height: 52px;
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+            border-bottom: 3px dashed rgba(255, 255, 255, 0.14);
+            position: relative;
+            border-radius: 14px;
+            margin-top: 20px;
+        }
+        body.light-theme .road-path {
+            background: linear-gradient(90deg, #cbd5e1 0%, #94a3b8 100%);
+            border-bottom: 3px dashed rgba(15, 23, 42, 0.25);
+        }
+        .avatar-mohit {
+            position: absolute;
+            bottom: 6px;
+            width: 44px;
+            height: 44px;
+            transition: left 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 20;
+            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.55));
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3b82f6;
+            background: #0f172a;
+        }
+        .aiims-dest {
+            position: absolute;
+            right: -6px;
+            top: -22px;
+            width: 68px;
+            height: 68px;
+            z-index: 10;
+            filter: drop-shadow(0 0 14px rgba(234, 179, 8, 0.45));
+        }
+
+        .neon-number {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-variant-numeric: tabular-nums;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 16px var(--neon-shadow);
+        }
+
+        .nav-pill-active {
+            background: linear-gradient(135deg, #eab308, #f59e0b);
+            color: #020617 !important;
+            box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-item { animation: toastIn 0.22s ease forwards; }
     </style>
 </head>
-<body>
+<body class="min-h-screen pb-24 lg:pb-12 px-3 sm:px-5">
 
-<div class="container">
-    <div class="target-badge">NEET UG 2027 TARGET</div>
-    <h1>MISSION: AIIMS DELHI</h1>
-    
-    <div class="slot-title">🗓️ Slot 1: Absolute Calendar Balance</div>
-    <div class="timer-grid">
-        <div class="time-box">
-            <div class="number" id="absMonths">00</div>
-            <div class="label">Total Months Left</div>
-        </div>
-        <div class="time-box">
-            <div class="number" id="absWeeks">00</div>
-            <div class="label">Total Weeks Left</div>
-        </div>
-        <div class="time-box">
-            <div class="number" id="absDays">00</div>
-            <div class="label">Total Days Left</div>
-        </div>
-    </div>
+    <!-- Toast Notification Stack -->
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <div class="slot-title">⏱️ Slot 2: Total Running Time Left</div>
-    <div class="timer-grid">
-        <div class="time-box">
-            <div class="number" id="runningHours">0000</div>
-            <div class="label">Total Hours Left</div>
+    <!-- Hidden File Input for JSON Restore -->
+    <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="handleImportJSON(event)">
+
+    <!-- ================= ZEN MODE FULLSCREEN OVERLAY ================= -->
+    <div id="zen-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 text-center">
+        <button onclick="toggleZenOverlay(false)" class="absolute top-6 right-6 surface-sub hover:border-yellow-500/50 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300">
+            ✕ Exit Zen Mode
+        </button>
+        <span class="inline-block bg-yellow-500/10 border border-yellow-500/40 text-yellow-400 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-[3px] mb-4">
+            ZEN DEEP FOCUS
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">Eyes on AIIMS Delhi, Dr. Mohit.</h2>
+        <p id="zen-mode-label" class="text-xs text-cyan-400 font-bold uppercase tracking-widest mb-8">NEET MARATHON • FOCUS</p>
+        <div id="zen-pomo-display" class="text-7xl sm:text-9xl font-black font-mono-num neon-number mb-10">50:00</div>
+        <div class="flex flex-wrap justify-center gap-3 mb-8">
+            <button onclick="startPomodoro()" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-8 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/20">▶ Start</button>
+            <button onclick="pausePomodoro()" class="surface-sub text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase">⏸ Pause</button>
+            <button onclick="resetPomodoro()" class="surface-sub text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase">↺ Reset</button>
         </div>
-        <div class="time-box">
-            <div class="number" id="clockMinutes">00</div>
-            <div class="label">Minutes Left</div>
-        </div>
-        <div class="time-box">
-            <div class="number" id="clockSeconds">00</div>
-            <div class="label">Seconds Left</div>
+        <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="toggleAmbientSound('brown')" class="surface-sub text-slate-200 px-4 py-2 rounded-xl text-xs font-bold">🌊 Brown Noise</button>
+            <button onclick="toggleAmbientSound('rain')" class="surface-sub text-slate-200 px-4 py-2 rounded-xl text-xs font-bold">🌧️ Soft Rain</button>
+            <button onclick="toggleAmbientSound('hum')" class="surface-sub text-slate-200 px-4 py-2 rounded-xl text-xs font-bold">🧘 Deep Binaural Hum</button>
         </div>
     </div>
 
-    <button class="btn-setup" onclick="initializeSystem()">⚡ ACTIVATE HOURLY ALERTS</button>
-</div>
+    <!-- ================= PERSISTENT TOP COMMAND BANNER ================= -->
+    <header class="max-w-7xl mx-auto pt-4 sm:pt-6 mb-5">
+        <div class="glass rounded-3xl p-4 sm:p-6 border-l-4 border-yellow-500 relative overflow-hidden">
+            <div class="absolute top-0 right-4 opacity-[0.04] text-7xl sm:text-8xl italic font-black pointer-events-none select-none">AIIMS</div>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-gradient-to-tr from-yellow-600 to-yellow-300 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl text-slate-950 shadow-xl shadow-yellow-500/25">
+                        DR
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight uppercase italic leading-tight">
+                            Dr. Mohit Mandal — <span class="text-yellow-500 underline decoration-2 underline-offset-4">AIIMS DELHI</span>
+                        </h1>
+                        <p class="text-sky-400 text-[10px] sm:text-xs font-black tracking-widest mt-1 uppercase italic">
+                            TARGET: 2 MAY 2027 | MISSION COMMAND CENTER
+                        </p>
+                    </div>
+                </div>
 
-<script>
-    const targetDate = new Date("May 2, 2027 14:00:00").getTime();
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 justify-between lg:justify-end">
+                    <div class="surface-sub px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Active Daily MCQ Streak">
+                        <span class="text-sm">🔥</span>
+                        <span id="header-streak" class="text-xs font-black text-yellow-500 font-mono-num">0d</span>
+                    </div>
 
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js')
-        .then(reg => {
-            console.log('SW Registered');
-            reg.update();
-        })
-        .catch(err => console.error('SW Registration Failed:', err));
-    }
+                    <button onclick="toggleTheme()" class="surface-sub hover:border-yellow-500/50 px-3 py-1.5 rounded-xl text-xs font-bold transition-all" title="Toggle Dark/Light Glass Theme">
+                        <span id="theme-icon">☀️</span>
+                    </button>
 
-    function initializeSystem() {
-        Notification.requestPermission().then(permission => {
-            if (permission === "granted") {
-                if (navigator.serviceWorker.controller) {
-                    navigator.serviceWorker.controller.postMessage({ action: 'startAutomation' });
-                    alert("System Synced! Live total running hours are active.");
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="exportBackupJSON()" class="surface-sub hover:border-sky-400/50 px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all" title="Export JSON Backup">
+                            ⬇ Export
+                        </button>
+                        <button onclick="document.getElementById('json-import-input').click()" class="surface-sub hover:border-emerald-400/50 px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all" title="Import JSON Backup">
+                            ⬆ Import
+                        </button>
+                    </div>
+
+                    <div class="text-right pl-2 border-l border-white/10 hidden sm:block">
+                        <span id="nav-display-date" class="text-[11px] font-bold text-yellow-500 block leading-tight"></span>
+                        <span id="nav-display-clock" class="text-xs font-mono-num font-bold text-cyan-400 block"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= FLOATING LIQUID GLASS NAVIGATION BAR ================= -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-lg lg:static lg:translate-x-0 lg:w-auto lg:max-w-7xl lg:mx-auto lg:mb-6">
+        <div class="glass-strong rounded-2xl p-1.5 flex items-center justify-between lg:inline-flex gap-1 shadow-2xl shadow-black/40">
+            <button onclick="switchView('command')" id="nav-command" class="nav-pill-active flex-1 lg:flex-none px-2.5 sm:px-5 py-2.5 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>⏱️</span><span>Command & Stopwatch</span>
+            </button>
+            <button onclick="switchView('syllabus')" id="nav-syllabus" class="flex-1 lg:flex-none px-2.5 sm:px-5 py-2.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sec hover:text-yellow-400 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>📚</span><span>Syllabus (81 Ch)</span>
+            </button>
+            <button onclick="switchView('analytics')" id="nav-analytics" class="flex-1 lg:flex-none px-2.5 sm:px-5 py-2.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sec hover:text-yellow-400 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>⚡</span><span>Speed Analytics</span>
+            </button>
+            <button onclick="switchView('focus')" id="nav-focus" class="flex-1 lg:flex-none px-2.5 sm:px-5 py-2.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sec hover:text-yellow-400 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>🎯</span><span>Focus & Mocks</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: COMMAND & STOPWATCH (DEFAULT HOME)                            -->
+    <!-- ===================================================================== -->
+    <main id="view-command" class="max-w-7xl mx-auto space-y-6">
+
+        <!-- TOP GRID: LEFT (COUNTDOWN + MANZIL) | RIGHT (PRECISION STOPWATCH STUDIO) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN (5 COLS): COUNTDOWN + MANZIL METER -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- A) MISSION AIIMS COUNTDOWN CARD -->
+                <div class="glass rounded-3xl p-5 sm:p-6 border-2 border-cyan-500/40 shadow-lg shadow-cyan-500/5">
+                    <div class="text-center mb-5">
+                        <span class="inline-block bg-cyan-500/10 border border-cyan-400 text-cyan-400 px-4 py-1 rounded-full text-[10px] font-bold tracking-[3px] uppercase mb-2">
+                            NEET UG 2027 TARGET
+                        </span>
+                        <h2 class="text-2xl font-black tracking-tight">
+                            MISSION: <span class="text-yellow-500">AIIMS DELHI</span>
+                        </h2>
+                        <p class="text-[10px] text-mut uppercase tracking-widest mt-1 font-semibold">May 2, 2027 • 02:00 PM IST</p>
+                    </div>
+
+                    <!-- Slot 1: Absolute Calendar Balance -->
+                    <div class="mb-4">
+                        <h4 class="text-[10px] text-sec uppercase tracking-[2px] font-bold mb-2 flex items-center gap-1.5">
+                            <span>🗓️</span> Slot 1: Absolute Calendar Balance
+                        </h4>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="absMonths" class="text-2xl font-bold neon-number">00</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Months</div>
+                            </div>
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="absWeeks" class="text-2xl font-bold neon-number">00</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Weeks</div>
+                            </div>
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="absDays" class="text-2xl font-bold neon-number">00</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Days</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slot 2: Total Running Time Left -->
+                    <div class="mb-5">
+                        <h4 class="text-[10px] text-sec uppercase tracking-[2px] font-bold mb-2 flex items-center gap-1.5">
+                            <span>⏱️</span> Slot 2: Total Running Time Left
+                        </h4>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="runningHours" class="text-xl sm:text-2xl font-bold neon-number">0000</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Total Hours</div>
+                            </div>
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="clockMinutes" class="text-2xl font-bold neon-number">00</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Minutes</div>
+                            </div>
+                            <div class="surface-sub rounded-xl p-2.5 text-center">
+                                <div id="clockSeconds" class="text-2xl font-bold neon-number">00</div>
+                                <div class="text-[9px] uppercase tracking-wider text-sec mt-0.5 font-semibold">Seconds</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="initializeSystem()" id="alert-activate-btn" class="flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black py-3 px-4 rounded-xl transition-all tracking-wider text-xs uppercase shadow-lg shadow-cyan-400/20 active:scale-95">
+                            ⚡ ACTIVATE HOURLY ALERTS
+                        </button>
+                        <button onclick="triggerTestAlert()" class="surface-sub hover:border-cyan-400/60 px-3.5 py-3 rounded-xl text-[11px] font-bold uppercase transition-all" title="Test Alert & Chime">
+                            🔔
+                        </button>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-[10px] text-sec px-1">
+                        <span id="alert-status-text">Hourly Alerts: Inactive</span>
+                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="chime-toggle" checked class="accent-cyan-400">
+                            <span>Chime</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- B) MANZIL METER (30,000 MCQ GOAL) -->
+                <div class="glass rounded-3xl p-5 sm:p-6 border-b-4 border-blue-600">
+                    <div class="flex justify-between items-end gap-2 mb-1">
+                        <div>
+                            <h2 class="text-xs font-bold uppercase text-sky-400 tracking-[0.28em] italic">MANZIL METER</h2>
+                            <p class="text-[10px] text-sec mt-0.5">30,000 MCQ AIIMS Marathon</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="total-mcq-display" class="text-2xl sm:text-3xl font-black italic tracking-tighter font-mono-num">0</span>
+                            <span class="text-xs font-bold text-mut uppercase"> / 30,000</span>
+                        </div>
+                    </div>
+
+                    <div class="road-path">
+                        <img src="mohit.png" id="mohit-walker" class="avatar-mohit" style="left: 0%" alt="Dr. Mohit"
+                             onerror="this.onerror=null; this.src=DOCTOR_SVG_FALLBACK;">
+                        <img src="aiimsmohit.png" class="aiims-dest" alt="AIIMS Delhi"
+                             onerror="this.onerror=null; this.src=AIIMS_SVG_FALLBACK;">
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
+                        <div class="surface-sub rounded-xl p-2 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Completed</span>
+                            <span id="manzil-percent" class="text-xs font-black text-yellow-500 font-mono-num">0.0%</span>
+                        </div>
+                        <div class="surface-sub rounded-xl p-2 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Today's MCQs</span>
+                            <span id="manzil-today-mcqs" class="text-xs font-black text-sky-400 font-mono-num">0</span>
+                        </div>
+                        <div class="surface-sub rounded-xl p-2 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Today Avg/Q</span>
+                            <span id="manzil-today-avg" class="text-xs font-black text-emerald-400 font-mono-num">—</span>
+                        </div>
+                        <div class="surface-sub rounded-xl p-2 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Daily Streak</span>
+                            <span id="manzil-streak" class="text-xs font-black text-orange-400 font-mono-num">0d</span>
+                        </div>
+                        <div class="surface-sub rounded-xl p-2 text-center col-span-2">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Required Pace to May 2, 2027</span>
+                            <span id="manzil-pace" class="text-xs font-black text-cyan-400 font-mono-num">0 MCQs / day</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (7 COLS): C) PRECISION QUESTION STOPWATCH STUDIO -->
+            <div class="lg:col-span-7 glass rounded-3xl p-5 sm:p-6 border border-white/15 relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-[0.25em] text-yellow-500 block">PRECISION QUESTION STOPWATCH STUDIO</span>
+                        <p class="text-[11px] text-sec mt-0.5">Select Subject → Chapter, then press <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono-num text-[10px]">SPACE</kbd> or Click to time & auto-log each MCQ</p>
+                    </div>
+                    <span class="surface-sub px-3 py-1 rounded-xl text-[10px] font-mono-num font-bold text-sky-400">
+                        Logging Date: <span id="sw-active-date-badge"></span>
+                    </span>
+                </div>
+
+                <!-- STEP 1 & 2 & 3 GUIDED SELECTOR (Visible when choosing chapter) -->
+                <div id="sw-selector-panel" class="space-y-4">
+                    <!-- Step 1: Primary Subject Buttons -->
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-sec block mb-2">1. Choose Subject</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="swSelectPrimary('physics')" id="sw-pri-physics" class="py-3 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all border border-sky-400/40 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25">
+                                ⚡ Physics
+                            </button>
+                            <button onclick="swSelectPrimary('chemistry')" id="sw-pri-chemistry" class="py-3 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all surface-sub text-sec hover:border-orange-400/50">
+                                🧪 Chemistry
+                            </button>
+                            <button onclick="swSelectPrimary('biology')" id="sw-pri-biology" class="py-3 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all surface-sub text-sec hover:border-teal-400/50">
+                                🧬 Biology
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Conditional Sub-Branch Selector (Chemistry / Biology) -->
+                    <div id="sw-branch-container" class="hidden">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-sec block mb-2">2. Choose Sub-Branch</label>
+                        <div id="sw-branch-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+
+                    <!-- Step 3: Chapter List with Class Filter + Search -->
+                    <div id="sw-chapter-container" class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-sec" id="sw-chapter-step-label">2. Select Chapter to Launch Stopwatch</label>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="swSetClassFilter('ALL')" id="sw-cls-ALL" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-yellow-500 text-slate-950">All</button>
+                                <button onclick="swSetClassFilter('11')" id="sw-cls-11" class="px-2.5 py-1 rounded-lg text-[10px] font-bold surface-sub text-sec">11th</button>
+                                <button onclick="swSetClassFilter('12')" id="sw-cls-12" class="px-2.5 py-1 rounded-lg text-[10px] font-bold surface-sub text-sec">12th</button>
+                            </div>
+                        </div>
+                        <input type="text" id="sw-chapter-search" oninput="renderSwChapterList()" placeholder="Search chapter name..." class="themed-input w-full rounded-xl px-3.5 py-2 text-xs">
+                        <div id="sw-chapter-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- ACTIVE STOPWATCH STAGE (Shown once a chapter is selected) -->
+                <div id="sw-active-stage" class="hidden space-y-4">
+                    <!-- Breadcrumb & Change Chapter -->
+                    <div class="surface-sub rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="sw-branch-pill" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase border"></span>
+                            <span id="sw-breadcrumb-chapter" class="text-sm font-black tracking-tight"></span>
+                        </div>
+                        <button onclick="swShowSelector()" class="surface-sub hover:border-yellow-500/60 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider text-yellow-500 transition-all">
+                            ⇄ Change Chapter
+                        </button>
+                    </div>
+
+                    <!-- Big Neon Display + Single Toggle Button -->
+                    <div id="sw-ring-box" class="surface-sub rounded-3xl p-6 text-center border-2 transition-all">
+                        <div class="flex items-center justify-center gap-3 mb-2">
+                            <span id="sw-status-pill" class="text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-sec">READY TO PRACTICE</span>
+                            <span id="sw-target-hint" class="text-[10px] font-bold text-mut">Target: ≤ 60s/Q</span>
+                        </div>
+
+                        <div id="sw-display" class="text-6xl sm:text-7xl font-black font-mono-num tracking-tight my-3 select-none">
+                            00:00.<span class="text-4xl sm:text-5xl opacity-80">00</span>
+                        </div>
+
+                        <!-- SINGLE START / STOP TOGGLE BUTTON -->
+                        <button id="sw-main-btn" onclick="handleStopwatchToggle()" class="w-full max-w-md mx-auto mt-3 py-4 px-6 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider transition-all active:scale-[0.98] shadow-xl">
+                            ▶ START QUESTION (SPACE)
+                        </button>
+
+                        <!-- Micro Controls -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+                            <button onclick="discardCurrentLap()" class="surface-sub hover:border-red-400/50 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase text-sec transition-all">
+                                ↺ Discard Lap
+                            </button>
+                            <button onclick="undoLastQuestion()" class="surface-sub hover:border-yellow-400/50 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase text-sec transition-all">
+                                ↶ Undo Last Q
+                            </button>
+                            <label class="surface-sub px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase text-sec flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="sw-sound-toggle" checked class="accent-cyan-400">
+                                <span>Tick Sound</span>
+                            </label>
+                            <button onclick="toggleManualDrawer()" class="surface-sub hover:border-sky-400/50 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase text-sky-400 transition-all">
+                                ⌨ Manual Bulk Log
+                            </button>
+                        </div>
+
+                        <!-- Collapsible Manual Bulk Log Drawer -->
+                        <div id="sw-manual-drawer" class="hidden mt-4 pt-4 border-t border-white/10 text-left max-w-md mx-auto">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-sec mb-2">Manual Bulk Log for Active Chapter</p>
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <div>
+                                    <label class="text-[9px] uppercase text-mut block mb-1">MCQ Count</label>
+                                    <input type="number" id="manual-mcq-count" min="1" placeholder="e.g. 25" class="themed-input w-full rounded-xl px-3 py-2 text-xs font-mono-num">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] uppercase text-mut block mb-1">Total Minutes (Optional)</label>
+                                    <input type="number" id="manual-total-min" min="0" step="0.5" placeholder="e.g. 20" class="themed-input w-full rounded-xl px-3 py-2 text-xs font-mono-num">
+                                </div>
+                            </div>
+                            <button onclick="submitManualBulkLog()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black py-2 rounded-xl text-xs uppercase transition-all">
+                                + Log Bulk MCQs
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Session Stats & Live Lap Feed -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="surface-sub rounded-2xl p-3 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Session Qs</span>
+                            <span id="sw-session-qs" class="text-lg font-black font-mono-num text-yellow-500">0</span>
+                        </div>
+                        <div class="surface-sub rounded-2xl p-3 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Session Avg / Q</span>
+                            <span id="sw-session-avg" class="text-lg font-black font-mono-num text-cyan-400">—</span>
+                        </div>
+                        <div class="surface-sub rounded-2xl p-3 text-center">
+                            <span class="text-[9px] uppercase font-bold text-sec block">Chapter All-Time Avg</span>
+                            <span id="sw-chapter-alltime-avg" class="text-lg font-black font-mono-num text-emerald-400">—</span>
+                        </div>
+                    </div>
+
+                    <div class="surface-sub rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-sec">Live Session Lap Feed</span>
+                            <span class="text-[10px] text-mut">Most recent first</span>
+                        </div>
+                        <div id="sw-lap-feed" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                            <span class="text-[11px] text-mut italic">Press SPACE or click Start to time your first question...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- D) 6-DISCIPLINE AVERAGE TIME & SPEED SUMMARY STRIP -->
+        <section>
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="text-xs font-black uppercase tracking-[0.22em] text-yellow-500">6-Discipline Speed & Average Time / Question</h3>
+                <button onclick="switchView('analytics')" class="text-[11px] font-bold text-cyan-400 hover:underline">Full Speed Analytics →</button>
+            </div>
+            <div id="discipline-summary-strip" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </section>
+
+        <!-- E) PRACTICE CALENDAR & MONTHLY ANALYTICS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 glass rounded-3xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex flex-wrap surface-sub p-1 rounded-xl gap-1">
+                        <button onclick="setCalSubject('all')" id="cal-tab-all" class="px-3 py-1.5 rounded-lg text-xs font-black bg-yellow-500 text-slate-950 transition-all">All</button>
+                        <button onclick="setCalSubject('physics')" id="cal-tab-physics" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sec transition-all">Physics</button>
+                        <button onclick="setCalSubject('chemistry')" id="cal-tab-chemistry" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sec transition-all">Chemistry</button>
+                        <button onclick="setCalSubject('biology')" id="cal-tab-biology" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sec transition-all">Biology</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeMonth(-1)" class="surface-sub hover:border-yellow-500/50 w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold">←</button>
+                        <span id="month-display" class="text-xs font-black uppercase tracking-[0.16em] text-yellow-500 min-w-[88px] text-center"></span>
+                        <button onclick="changeMonth(1)" class="surface-sub hover:border-yellow-500/50 w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold">→</button>
+                        <button onclick="jumpToToday()" class="surface-sub hover:border-cyan-400/50 px-2.5 h-8 rounded-lg text-[10px] font-bold uppercase text-cyan-400">Today</button>
+                    </div>
+                </div>
+
+                <!-- Sub-branch filter pills for Chemistry / Biology -->
+                <div id="cal-subbranch-bar" class="hidden flex flex-wrap gap-1.5 mb-3"></div>
+
+                <!-- Weekday Headers -->
+                <div class="calendar-grid mb-2 text-center text-[10px] font-black uppercase tracking-wider text-sec">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+
+                <!-- Calendar Days -->
+                <div id="calendar-days" class="calendar-grid mb-4"></div>
+
+                <!-- Footer: Legend + Selected Date + Safe Inline Reset Day -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10 text-[10px]">
+                    <div class="flex items-center gap-3 text-sec">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span>1–49</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-yellow-500 inline-block"></span>50–99</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block"></span>100+</span>
+                    </div>
+                    <div class="flex items-center gap-3 relative">
+                        <span id="cal-selected-info" class="font-mono-num font-bold text-sky-400"></span>
+                        <button onclick="toggleResetPanel()" class="text-red-400 hover:text-red-300 font-bold underline underline-offset-2">Reset Day</button>
+                        <div id="reset-confirm-box" class="hidden absolute right-0 bottom-7 z-30 glass-strong rounded-xl p-3 w-56 shadow-2xl border border-red-500/40">
+                            <p class="text-[10px] font-bold text-red-400 mb-2">Reset MCQs for <span id="reset-date-label"></span>?</p>
+                            <div class="flex flex-col gap-1.5">
+                                <button onclick="confirmResetDay('current')" id="reset-current-btn" class="w-full bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 py-1.5 rounded-lg text-[10px] font-bold uppercase">Current Subject Only</button>
+                                <button onclick="confirmResetDay('all')" class="w-full bg-red-600 hover:bg-red-500 text-white py-1.5 rounded-lg text-[10px] font-bold uppercase">All Subjects</button>
+                                <button onclick="toggleResetPanel(false)" class="w-full surface-sub py-1 rounded-lg text-[10px] text-sec">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Bar Chart -->
+            <div class="lg:col-span-5 glass rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="monthly-chart-title" class="text-xs font-black uppercase tracking-[0.2em] text-cyan-400">Monthly Daily MCQs</h3>
+                    <span id="month-total-badge" class="text-[11px] font-mono-num font-bold text-yellow-500">0 MCQs</span>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: SYLLABUS (81 CHAPTERS)                                        -->
+    <!-- ===================================================================== -->
+    <section id="view-syllabus" class="hidden max-w-7xl mx-auto space-y-6">
+        <div class="glass rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-xl font-black uppercase tracking-tight">Master NEET Syllabus (81 Chapters)</h2>
+                    <p class="text-xs text-sec mt-0.5">Physics (29) • Chemistry (20: Physical, Organic, Inorganic) • Biology (32: Botany, Zoology)</p>
+                </div>
+                <div class="surface-sub px-4 py-2 rounded-2xl text-right">
+                    <span class="text-[10px] font-bold uppercase text-sec block">Overall Completion</span>
+                    <span id="syl-overall-pct" class="text-xl font-black font-mono-num text-yellow-500">0%</span>
+                </div>
+            </div>
+
+            <!-- Per-Discipline Progress Bars -->
+            <div id="syl-progress-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-5"></div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-2 items-center">
+                <div id="syl-filter-pills" class="flex flex-wrap gap-1.5 flex-1"></div>
+                <select id="syl-class-filter" onchange="renderSyllabus()" class="themed-input rounded-xl px-3 py-2 text-xs font-bold">
+                    <option value="ALL">All Classes</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                </select>
+                <input type="text" id="syl-search" oninput="renderSyllabus()" placeholder="Search 81 chapters..." class="themed-input rounded-xl px-3.5 py-2 text-xs min-w-[180px]">
+            </div>
+        </div>
+
+        <div id="syllabus-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: SPEED ANALYTICS                                               -->
+    <!-- ===================================================================== -->
+    <section id="view-analytics" class="hidden max-w-7xl mx-auto space-y-6">
+        <!-- Detailed 6-Discipline Cards -->
+        <div id="analytics-discipline-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Grouped Bar Chart: Your Avg vs NEET AIIMS Target -->
+        <div class="glass rounded-3xl p-5 sm:p-6">
+            <div class="mb-4">
+                <h3 class="text-xs font-black uppercase tracking-[0.2em] text-cyan-400">Your Avg Sec/Q vs NEET AIIMS Target Sec/Q</h3>
+                <p class="text-[11px] text-sec mt-0.5">Lower is faster. Keep your bars at or below the gold AIIMS benchmark.</p>
+            </div>
+            <div class="h-72 relative">
+                <canvas id="speedComparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Slowest & Fastest Chapters Leaderboard -->
+        <div class="glass rounded-3xl p-5 sm:p-6 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-yellow-500">Chapter Speed Leaderboard</h3>
+                    <p class="text-[11px] text-sec mt-0.5">Spot chapters that take too long per MCQ and launch practice directly</p>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="setLeaderboardSort('slowest')" id="lb-sort-slowest" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase bg-red-500/20 text-red-300 border border-red-500/40">Slowest First</button>
+                    <button onclick="setLeaderboardSort('fastest')" id="lb-sort-fastest" class="px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase surface-sub text-sec">Fastest First</button>
+                </div>
+            </div>
+            <table class="w-full text-left border-collapse min-w-[640px]">
+                <thead>
+                    <tr class="border-b border-white/10 text-[10px] uppercase tracking-wider text-sec">
+                        <th class="py-2.5 px-3">Chapter</th>
+                        <th class="py-2.5 px-3">Discipline</th>
+                        <th class="py-2.5 px-3 text-right">Timed Qs</th>
+                        <th class="py-2.5 px-3 text-right">Avg Sec / Q</th>
+                        <th class="py-2.5 px-3 text-right">Fastest</th>
+                        <th class="py-2.5 px-3 text-right">Slowest</th>
+                        <th class="py-2.5 px-3 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-tbody" class="text-xs divide-y divide-white/5"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: FOCUS & MOCKS (POMODORO + AMBIENT + 720-MARK MOCK TRACKER)    -->
+    <!-- ===================================================================== -->
+    <section id="view-focus" class="hidden max-w-7xl mx-auto space-y-6">
+        <!-- Deep Focus Pomodoro + Ambient Audio -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 glass rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-xs font-black uppercase tracking-[0.2em] text-yellow-500">Deep Focus Pomodoro Studio</h3>
+                        <p class="text-[10px] text-sec mt-0.5">Offline Ambient Audio + Zen Overlay</p>
+                    </div>
+                    <button onclick="toggleZenOverlay(true)" class="surface-sub hover:border-cyan-400/60 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase text-cyan-400">
+                        ⛶ Zen Mode
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <button onclick="setPomodoroPreset(50, 10, 'NEET Marathon')" id="preset-50" class="pomo-preset-btn bg-yellow-500/20 border border-yellow-500/50 text-yellow-400 py-2 rounded-xl text-[10px] font-black uppercase">50/10 Marathon</button>
+                    <button onclick="setPomodoroPreset(25, 5, 'Sprint')" id="preset-25" class="pomo-preset-btn surface-sub text-sec py-2 rounded-xl text-[10px] font-bold uppercase">25/5 Sprint</button>
+                    <button onclick="setPomodoroPreset(180, 0, 'NEET Full Mock')" id="preset-180" class="pomo-preset-btn surface-sub text-sec py-2 rounded-xl text-[10px] font-bold uppercase">180m Mock</button>
+                </div>
+
+                <div class="surface-sub rounded-2xl p-5 text-center mb-4">
+                    <span id="pomo-mode-badge" class="text-[10px] font-bold uppercase tracking-widest text-cyan-400 block mb-1">NEET MARATHON • FOCUS</span>
+                    <div id="pomo-display" class="text-5xl font-black font-mono-num tracking-tight">50:00</div>
+                    <div class="flex items-center justify-center gap-2 mt-4">
+                        <button onclick="startPomodoro()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-xs font-black uppercase">▶ Start</button>
+                        <button onclick="pausePomodoro()" class="surface-sub px-4 py-2 rounded-xl text-xs font-bold uppercase">⏸ Pause</button>
+                        <button onclick="resetPomodoro()" class="surface-sub px-4 py-2 rounded-xl text-xs font-bold uppercase">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div class="surface-sub rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-sec">🎧 Web Audio Ambient Synth</span>
+                        <span id="ambient-status" class="text-[10px] font-bold text-mut">Off</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <button onclick="toggleAmbientSound('brown')" id="snd-brown" class="snd-btn surface-sub py-1.5 rounded-lg text-[10px] font-bold">🌊 Brown Noise</button>
+                        <button onclick="toggleAmbientSound('rain')" id="snd-rain" class="snd-btn surface-sub py-1.5 rounded-lg text-[10px] font-bold">🌧️ Soft Rain</button>
+                        <button onclick="toggleAmbientSound('hum')" id="snd-hum" class="snd-btn surface-sub py-1.5 rounded-lg text-[10px] font-bold">🧘 Binaural Hum</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] text-sec">Vol</span>
+                        <input type="range" id="ambient-volume" min="0" max="1" step="0.02" value="0.25" oninput="updateAmbientVolume(this.value)" class="flex-1 accent-cyan-400 h-1.5 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 720-Mark Mock Test Tracker -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="glass rounded-2xl p-4 border-t-2 border-cyan-400">
+                        <span class="text-[9px] font-bold uppercase text-sec">Latest</span>
+                        <div id="mock-kpi-latest" class="text-xl font-black font-mono-num text-cyan-400 mt-1">—</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 border-t-2 border-yellow-500">
+                        <span class="text-[9px] font-bold uppercase text-sec">Highest</span>
+                        <div id="mock-kpi-highest" class="text-xl font-black font-mono-num text-yellow-500 mt-1">—</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 border-t-2 border-emerald-400">
+                        <span class="text-[9px] font-bold uppercase text-sec">Average</span>
+                        <div id="mock-kpi-avg" class="text-xl font-black font-mono-num text-emerald-400 mt-1">—</div>
+                    </div>
+                    <div class="glass rounded-2xl p-4 border-t-2 border-blue-500">
+                        <span class="text-[9px] font-bold uppercase text-sec">Tests</span>
+                        <div id="mock-kpi-count" class="text-xl font-black font-mono-num text-blue-400 mt-1">0</div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-3xl p-5 sm:p-6">
+                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-yellow-500 mb-3">Log 720-Mark Mock Test</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 mb-3">
+                        <input type="text" id="mock-name" placeholder="Test Name (e.g. AITS #4)" class="themed-input sm:col-span-2 rounded-xl px-3 py-2 text-xs">
+                        <input type="date" id="mock-date" class="themed-input rounded-xl px-3 py-2 text-xs">
+                        <input type="number" id="mock-phy" min="-45" max="180" oninput="previewMockTotal()" placeholder="Phy /180" class="themed-input rounded-xl px-3 py-2 text-xs font-mono-num">
+                        <input type="number" id="mock-chem" min="-45" max="180" oninput="previewMockTotal()" placeholder="Chem /180" class="themed-input rounded-xl px-3 py-2 text-xs font-mono-num">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="number" id="mock-bio" min="-90" max="360" oninput="previewMockTotal()" placeholder="Bio /360" class="themed-input w-32 rounded-xl px-3 py-2 text-xs font-mono-num">
+                        <span id="mock-preview-total" class="text-xs font-mono-num font-black text-yellow-500 flex-1">Total: 0 / 720 (0.0%)</span>
+                        <button onclick="addMockTest()" class="bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs uppercase">+ Save Mock</button>
+                    </div>
+                </div>
+
+                <div class="glass rounded-3xl p-5 sm:p-6">
+                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-cyan-400 mb-3">Score Trajectory vs 700/720 AIIMS Target</h3>
+                    <div class="h-56 relative">
+                        <canvas id="mockChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mock Test History Table -->
+        <div class="glass rounded-3xl p-5 sm:p-6 overflow-x-auto">
+            <h3 class="text-xs font-black uppercase tracking-[0.2em] text-sky-400 mb-3">Mock Test History</h3>
+            <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                    <tr class="border-b border-white/10 text-[10px] uppercase tracking-wider text-sec">
+                        <th class="py-2 px-3">Date</th>
+                        <th class="py-2 px-3">Test Name</th>
+                        <th class="py-2 px-3 text-right text-sky-400">Phy</th>
+                        <th class="py-2 px-3 text-right text-orange-400">Chem</th>
+                        <th class="py-2 px-3 text-right text-teal-400">Bio</th>
+                        <th class="py-2 px-3 text-right text-yellow-500">Total / 720</th>
+                        <th class="py-2 px-3 text-right">Accuracy</th>
+                        <th class="py-2 px-3 text-center">Del</th>
+                    </tr>
+                </thead>
+                <tbody id="mock-table-body" class="text-xs divide-y divide-white/5"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <script>
+        /* =====================================================================
+           1. SVG FALLBACKS & STRICT 6-DISCIPLINE COLOR METADATA
+           ===================================================================== */
+        const DOCTOR_SVG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="32" fill="#1d4ed8"/>
+                <circle cx="32" cy="24" r="11" fill="#fde68a"/>
+                <path d="M14 56c2-11 10-16 18-16s16 5 18 16" fill="#f8fafc"/>
+                <path d="M26 42l6 8 6-8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="32" cy="51" r="2.5" fill="#ef4444"/>
+            </svg>`
+        );
+
+        const AIIMS_SVG_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                <path d="M40 10 L40 20 M35 15 L45 15" stroke="#ffd700" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M20 40 C20 26 60 26 60 40 Z" fill="#eab308"/>
+                <rect x="14" y="40" width="52" height="28" rx="3" fill="#1e293b" stroke="#eab308" stroke-width="2.5"/>
+                <rect x="22" y="46" width="6" height="14" rx="1" fill="#fde047"/>
+                <rect x="37" y="46" width="6" height="22" rx="1" fill="#fde047"/>
+                <rect x="52" y="46" width="6" height="14" rx="1" fill="#fde047"/>
+                <rect x="10" y="68" width="60" height="4" rx="2" fill="#eab308"/>
+            </svg>`
+        );
+
+        const DISCIPLINES = {
+            'Physics':             { key: 'Physics',             subject: 'physics',   color: '#38bdf8', targetSec: 60, badge: 'bg-sky-500/15 text-sky-300 border-sky-400/40',       btnBg: 'bg-sky-500 hover:bg-sky-400 text-slate-950',     ring: 'border-sky-400/50' },
+            'Physical Chemistry':  { key: 'Physical Chemistry',  subject: 'chemistry', color: '#f97316', targetSec: 50, badge: 'bg-orange-500/15 text-orange-300 border-orange-400/40', btnBg: 'bg-orange-500 hover:bg-orange-400 text-slate-950', ring: 'border-orange-400/50' },
+            'Organic Chemistry':   { key: 'Organic Chemistry',   subject: 'chemistry', color: '#22c55e', targetSec: 35, badge: 'bg-green-500/15 text-green-300 border-green-400/40',   btnBg: 'bg-green-500 hover:bg-green-400 text-slate-950',   ring: 'border-green-400/50' },
+            'Inorganic Chemistry': { key: 'Inorganic Chemistry', subject: 'chemistry', color: '#ec4899', targetSec: 25, badge: 'bg-pink-500/15 text-pink-300 border-pink-400/40',     btnBg: 'bg-pink-500 hover:bg-pink-400 text-slate-950',     ring: 'border-pink-400/50' },
+            'Botany':              { key: 'Botany',              subject: 'biology',   color: '#14b8a6', targetSec: 25, badge: 'bg-teal-500/15 text-teal-300 border-teal-400/40',     btnBg: 'bg-teal-500 hover:bg-teal-400 text-slate-950',     ring: 'border-teal-400/50' },
+            'Zoology':             { key: 'Zoology',             subject: 'biology',   color: '#a855f7', targetSec: 25, badge: 'bg-purple-500/15 text-purple-300 border-purple-400/40', btnBg: 'bg-purple-500 hover:bg-purple-400 text-white',   ring: 'border-purple-400/50' }
+        };
+        const DISC_ORDER = ['Physics', 'Physical Chemistry', 'Organic Chemistry', 'Inorganic Chemistry', 'Botany', 'Zoology'];
+
+        /* =====================================================================
+           2. EXACT 81-CHAPTER MASTER SYLLABUS DATABASE
+           ===================================================================== */
+        const MASTER_CHAPTERS = [
+            // PHYSICS - CLASS 11 (15)
+            { id: 'phy-11-1',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Units and Measurements' },
+            { id: 'phy-11-2',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Motion in a Straight Line' },
+            { id: 'phy-11-3',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Motion in a Plane' },
+            { id: 'phy-11-4',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Laws of Motion' },
+            { id: 'phy-11-5',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Work, Energy and Power' },
+            { id: 'phy-11-6',  subject: 'physics', branch: 'Physics', cls: '11', name: 'System of Particles and Rotational Motion' },
+            { id: 'phy-11-7',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Gravitation' },
+            { id: 'phy-11-8',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Mechanical Properties of Solids' },
+            { id: 'phy-11-9',  subject: 'physics', branch: 'Physics', cls: '11', name: 'Mechanical Properties of Fluids' },
+            { id: 'phy-11-10', subject: 'physics', branch: 'Physics', cls: '11', name: 'Thermal Properties of Matter' },
+            { id: 'phy-11-11', subject: 'physics', branch: 'Physics', cls: '11', name: 'Thermodynamics' },
+            { id: 'phy-11-12', subject: 'physics', branch: 'Physics', cls: '11', name: 'Kinetic Theory' },
+            { id: 'phy-11-13', subject: 'physics', branch: 'Physics', cls: '11', name: 'Oscillations' },
+            { id: 'phy-11-14', subject: 'physics', branch: 'Physics', cls: '11', name: 'Waves' },
+            { id: 'phy-11-15', subject: 'physics', branch: 'Physics', cls: '11', name: 'Vectors' },
+            // PHYSICS - CLASS 12 (14)
+            { id: 'phy-12-1',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Electric Charges and Fields' },
+            { id: 'phy-12-2',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Electrostatic Potential and Capacitance' },
+            { id: 'phy-12-3',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Current Electricity' },
+            { id: 'phy-12-4',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Moving Charges and Magnetism' },
+            { id: 'phy-12-5',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Magnetism and Matter' },
+            { id: 'phy-12-6',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Electromagnetic Induction' },
+            { id: 'phy-12-7',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Alternating Current' },
+            { id: 'phy-12-8',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Electromagnetic Waves' },
+            { id: 'phy-12-9',  subject: 'physics', branch: 'Physics', cls: '12', name: 'Ray Optics and Optical Instruments' },
+            { id: 'phy-12-10', subject: 'physics', branch: 'Physics', cls: '12', name: 'Wave Optics' },
+            { id: 'phy-12-11', subject: 'physics', branch: 'Physics', cls: '12', name: 'Dual Nature of Radiation and Matter' },
+            { id: 'phy-12-12', subject: 'physics', branch: 'Physics', cls: '12', name: 'Atoms' },
+            { id: 'phy-12-13', subject: 'physics', branch: 'Physics', cls: '12', name: 'Nuclei' },
+            { id: 'phy-12-14', subject: 'physics', branch: 'Physics', cls: '12', name: 'Semiconductor Electronics: Materials, Devices and Simple Circuits' },
+
+            // ORGANIC CHEMISTRY (7)
+            { id: 'org-11-1',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '11', name: 'Organic Chemistry – Some Basic Principles and Techniques' },
+            { id: 'org-11-2',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '11', name: 'Hydrocarbons and optical isomerism' },
+            { id: 'org-12-3',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '12', name: 'Haloalkanes and Haloarenes' },
+            { id: 'org-12-4',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '12', name: 'Alcohols, Phenols and Ethers' },
+            { id: 'org-12-5',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '12', name: 'Aldehydes, Ketones and Carboxylic Acids' },
+            { id: 'org-12-6',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '12', name: 'Amines' },
+            { id: 'org-12-7',  subject: 'chemistry', branch: 'Organic Chemistry', cls: '12', name: 'Biomolecules' },
+
+            // PHYSICAL CHEMISTRY (8)
+            { id: 'pc-11-8',   subject: 'chemistry', branch: 'Physical Chemistry', cls: '11', name: 'Some Basic Concepts of Chemistry' },
+            { id: 'pc-11-9',   subject: 'chemistry', branch: 'Physical Chemistry', cls: '11', name: 'Solutions' },
+            { id: 'pc-11-10',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '11', name: 'Redox Reactions' },
+            { id: 'pc-11-11',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '11', name: 'Thermodynamics' },
+            { id: 'pc-12-12',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '12', name: 'Equilibrium' },
+            { id: 'pc-12-13',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '12', name: 'Electrochemistry' },
+            { id: 'pc-12-14',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '12', name: 'Chemical Kinetics' },
+            { id: 'pc-11-15',  subject: 'chemistry', branch: 'Physical Chemistry', cls: '11', name: 'Structure of Atom' },
+
+            // INORGANIC CHEMISTRY (5)
+            { id: 'ioc-11-16', subject: 'chemistry', branch: 'Inorganic Chemistry', cls: '11', name: 'Classification of Elements and Periodicity in Properties' },
+            { id: 'ioc-11-17', subject: 'chemistry', branch: 'Inorganic Chemistry', cls: '11', name: 'Chemical Bonding and Molecular Structure' },
+            { id: 'ioc-12-18', subject: 'chemistry', branch: 'Inorganic Chemistry', cls: '12', name: 'd- and f- and p-Block Elements' },
+            { id: 'ioc-12-19', subject: 'chemistry', branch: 'Inorganic Chemistry', cls: '12', name: 'Coordination Compounds' },
+            { id: 'ioc-12-20', subject: 'chemistry', branch: 'Inorganic Chemistry', cls: '12', name: 'Salt Analysis' },
+
+            // BOTANY (17)
+            { id: 'bot-11-1',  subject: 'biology', branch: 'Botany', cls: '11', name: 'The Living World' },
+            { id: 'bot-11-2',  subject: 'biology', branch: 'Botany', cls: '11', name: 'Biological Classification' },
+            { id: 'bot-11-3',  subject: 'biology', branch: 'Botany', cls: '11', name: 'Plant Kingdom' },
+            { id: 'bot-11-5',  subject: 'biology', branch: 'Botany', cls: '11', name: 'Morphology of Flowering Plants' },
+            { id: 'bot-11-6',  subject: 'biology', branch: 'Botany', cls: '11', name: 'Anatomy of Flowering Plants' },
+            { id: 'bot-11-8',  subject: 'biology', branch: 'Botany', cls: '11', name: 'Cell: The Unit of Life' },
+            { id: 'bot-11-10', subject: 'biology', branch: 'Botany', cls: '11', name: 'Cell Cycle and Cell Division' },
+            { id: 'bot-11-11', subject: 'biology', branch: 'Botany', cls: '11', name: 'Photosynthesis in Higher Plants' },
+            { id: 'bot-11-12', subject: 'biology', branch: 'Botany', cls: '11', name: 'Respiration in Plants' },
+            { id: 'bot-11-13', subject: 'biology', branch: 'Botany', cls: '11', name: 'Plant Growth and Development' },
+            { id: 'bot-12-1',  subject: 'biology', branch: 'Botany', cls: '12', name: 'Sexual Reproduction in Flowering Plants' },
+            { id: 'bot-12-4',  subject: 'biology', branch: 'Botany', cls: '12', name: 'Principles of Inheritance and Variation' },
+            { id: 'bot-12-5',  subject: 'biology', branch: 'Botany', cls: '12', name: 'Molecular Basis of Inheritance' },
+            { id: 'bot-12-8',  subject: 'biology', branch: 'Botany', cls: '12', name: 'Microbes in Human Welfare' },
+            { id: 'bot-12-11', subject: 'biology', branch: 'Botany', cls: '12', name: 'Organisms and Populations' },
+            { id: 'bot-12-12', subject: 'biology', branch: 'Botany', cls: '12', name: 'Ecosystem' },
+            { id: 'bot-12-13', subject: 'biology', branch: 'Botany', cls: '12', name: 'Biodiversity and Its Conservation' },
+
+            // ZOOLOGY (15)
+            { id: 'zoo-11-4',  subject: 'biology', branch: 'Zoology', cls: '11', name: 'Animal Kingdom' },
+            { id: 'zoo-11-7',  subject: 'biology', branch: 'Zoology', cls: '11', name: 'Structural Organisation in Animals' },
+            { id: 'zoo-11-9',  subject: 'biology', branch: 'Zoology', cls: '11', name: 'Biomolecules' },
+            { id: 'zoo-11-14', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Breathing and Exchange of Gases' },
+            { id: 'zoo-11-15', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Body Fluids and Circulation' },
+            { id: 'zoo-11-16', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Excretory Products and their Elimination' },
+            { id: 'zoo-11-17', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Locomotion and Movement' },
+            { id: 'zoo-11-18', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Neural Control and Coordination' },
+            { id: 'zoo-11-19', subject: 'biology', branch: 'Zoology', cls: '11', name: 'Chemical Coordination and Integration' },
+            { id: 'zoo-12-2',  subject: 'biology', branch: 'Zoology', cls: '12', name: 'Human Reproduction' },
+            { id: 'zoo-12-3',  subject: 'biology', branch: 'Zoology', cls: '12', name: 'Reproductive Health' },
+            { id: 'zoo-12-6',  subject: 'biology', branch: 'Zoology', cls: '12', name: 'Evolution' },
+            { id: 'zoo-12-7',  subject: 'biology', branch: 'Zoology', cls: '12', name: 'Human Health and Diseases' },
+            { id: 'zoo-12-9',  subject: 'biology', branch: 'Zoology', cls: '12', name: 'Biotechnology – Principles and Processes' },
+            { id: 'zoo-12-10', subject: 'biology', branch: 'Zoology', cls: '12', name: 'Biotechnology and its Applications' }
+        ];
+
+        /* =====================================================================
+           3. LOCAL DATE HELPERS, TOASTS & STORAGE STATE
+           ===================================================================== */
+        const TARGET_DATE_MS = new Date("2027-05-02T14:00:00+05:30").getTime();
+        const TOTAL_GOAL = 30000;
+
+        function getLocalDateKey(d = new Date()) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatSec(ms) {
+            if (!ms || ms <= 0) return '—';
+            const s = ms / 1000;
+            if (s < 60) return `${s.toFixed(1)}s`;
+            const m = Math.floor(s / 60);
+            const rem = Math.floor(s % 60);
+            return `${m}m ${String(rem).padStart(2, '0')}s`;
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const styles = {
+                info: 'border-cyan-400/50 text-cyan-300',
+                success: 'border-emerald-400/50 text-emerald-300',
+                warn: 'border-yellow-400/50 text-yellow-300',
+                error: 'border-red-400/50 text-red-300'
+            };
+            const el = document.createElement('div');
+            el.className = `toast-item glass-strong border ${styles[type] || styles.info} rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl pointer-events-auto flex items-center justify-between gap-2`;
+            el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>`;
+            c.appendChild(el);
+            setTimeout(() => { if (el.parentElement) el.remove(); }, 3400);
+        }
+
+        // Persistent Stores
+        let REAL_TODAY = getLocalDateKey();
+        let selectedDate = REAL_TODAY;
+        let viewMonthDate = new Date();
+        let activeView = 'command';
+
+        let prefs = JSON.parse(localStorage.getItem('aiims_prefs_2027')) || { theme: 'dark' };
+        let db = JSON.parse(localStorage.getItem('practice_marathon_2026')) || { physics: {}, chemistry: {}, biology: {} };
+        if (!db.physics) db.physics = {};
+        if (!db.chemistry) db.chemistry = {};
+        if (!db.biology) db.biology = {};
+
+        // Stopwatch lap records: { id, date, subject, branch, chapterId, chapterName, ms, count }
+        let swLogs = JSON.parse(localStorage.getItem('aiims_stopwatch_logs_2027')) || [];
+        // Syllabus progress map: { [chapterId]: { status: 0|1|2, r: [bool, bool, bool] } }
+        let syllabusState = JSON.parse(localStorage.getItem('aiims_syllabus_2027')) || {};
+        // Mock tests
+        let mocks = JSON.parse(localStorage.getItem('aiims_mocks_2027')) || [];
+
+        /* =====================================================================
+           4. THEME & NAVIGATION
+           ===================================================================== */
+        function applyTheme() {
+            const isLight = prefs.theme === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            document.getElementById('theme-icon').innerText = isLight ? '🌙' : '☀️';
+        }
+
+        function toggleTheme() {
+            prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('aiims_prefs_2027', JSON.stringify(prefs));
+            applyTheme();
+            renderCalendar();
+            if (activeView === 'analytics') renderSpeedAnalytics();
+            if (activeView === 'focus') renderMockChart();
+        }
+
+        function switchView(view) {
+            activeView = view;
+            ['command', 'syllabus', 'analytics', 'focus'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                const btn = document.getElementById(`nav-${v}`);
+                btn.classList.toggle('nav-pill-active', v === view);
+                btn.classList.toggle('text-sec', v !== view);
+            });
+            if (view === 'command') { renderCalendar(); renderDisciplineSummaryStrip(); }
+            if (view === 'syllabus') renderSyllabus();
+            if (view === 'analytics') renderSpeedAnalytics();
+            if (view === 'focus') renderMocks();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =====================================================================
+           5. COUNTDOWN & WEB AUDIO ENGINE
+           ===================================================================== */
+        let audioCtx = null;
+        let hourlyInterval = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playChime(shortTick = false) {
+            try {
+                const ctx = getAudioCtx();
+                const now = ctx.currentTime;
+                const notes = shortTick ? [660, 880] : [523.25, 659.25, 783.99];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                    g.gain.setValueAtTime(0.001, now + i * 0.08);
+                    g.gain.exponentialRampToValueAtTime(shortTick ? 0.09 : 0.14, now + i * 0.08 + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + (shortTick ? 0.16 : 0.42));
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + (shortTick ? 0.18 : 0.45));
+                });
+            } catch (e) {}
+        }
+
+        function sendHourlyAlert(isTest = false) {
+            const hrs = Math.floor(Math.max(0, TARGET_DATE_MS - Date.now()) / 3600000).toLocaleString();
+            const msg = isTest
+                ? `Test Alert: ${hrs} hours left for AIIMS Delhi 2027!`
+                : `Hourly Check-In: ${hrs} hours left for NEET UG 2027. Keep solving!`;
+            if (document.getElementById('chime-toggle').checked) playChime(false);
+            showToast(msg, 'info');
+            if ("Notification" in window && Notification.permission === "granted") {
+                try { new Notification("MISSION AIIMS DELHI 2027", { body: msg }); } catch (e) {}
+            }
+        }
+
+        function initializeSystem() {
+            if (hourlyInterval) {
+                clearInterval(hourlyInterval);
+                hourlyInterval = null;
+                document.getElementById('alert-status-text').innerText = 'Hourly Alerts: Inactive';
+                document.getElementById('alert-activate-btn').innerText = '⚡ ACTIVATE HOURLY ALERTS';
+                showToast('Hourly alerts paused.', 'warn');
+                return;
+            }
+            const start = () => {
+                hourlyInterval = setInterval(() => sendHourlyAlert(false), 3600000);
+                document.getElementById('alert-status-text').innerText = 'Hourly Alerts: Active (Every 60m)';
+                document.getElementById('alert-activate-btn').innerText = '✓ HOURLY ALERTS ACTIVE';
+                if (document.getElementById('chime-toggle').checked) playChime(false);
+                showToast('Hourly Alerts Activated!', 'success');
+            };
+            if ("Notification" in window && Notification.permission !== "granted") {
+                Notification.requestPermission().then(start).catch(start);
+            } else { start(); }
+        }
+
+        function triggerTestAlert() { sendHourlyAlert(true); }
+
+        function updateLiveCounters() {
+            const now = new Date();
+            document.getElementById('nav-display-date').innerText = now.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            document.getElementById('nav-display-clock').innerText = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) + ' IST';
+
+            const curKey = getLocalDateKey(now);
+            if (curKey !== REAL_TODAY) { REAL_TODAY = curKey; renderCalendar(); }
+
+            const diff = Math.max(0, TARGET_DATE_MS - now.getTime());
+            const totalSec = Math.floor(diff / 1000);
+            const totalMin = Math.floor(totalSec / 60);
+            const totalHrs = Math.floor(totalMin / 60);
+            const totalDays = Math.floor(totalHrs / 24);
+
+            document.getElementById("absMonths").innerText = String(Math.floor(totalDays / 30.44)).padStart(2, '0');
+            document.getElementById("absWeeks").innerText = String(Math.floor(totalDays / 7)).padStart(2, '0');
+            document.getElementById("absDays").innerText = String(totalDays).padStart(2, '0');
+            document.getElementById("runningHours").innerText = totalHrs.toLocaleString();
+            document.getElementById("clockMinutes").innerText = String(totalMin % 60).padStart(2, '0');
+            document.getElementById("clockSeconds").innerText = String(totalSec % 60).padStart(2, '0');
+        }
+
+        /* =====================================================================
+           6. PRECISION QUESTION STOPWATCH STUDIO (CORE CENTERPIECE)
+           ===================================================================== */
+        let swPrimary = 'physics';
+        let swBranch = 'Physics';
+        let swClassFilter = 'ALL';
+        let swSelectedChapter = null; // chapter object from MASTER_CHAPTERS
+        let swRunning = false;
+        let swStartPerf = 0;
+        let swRafId = null;
+        let swSessionLaps = []; // laps in current chapter session
+
+        function swSelectPrimary(pri) {
+            swPrimary = pri;
+            ['physics', 'chemistry', 'biology'].forEach(p => {
+                const btn = document.getElementById(`sw-pri-${p}`);
+                if (p === pri) {
+                    const activeCls = p === 'physics' ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : p === 'chemistry' ? 'border-orange-400/50 bg-orange-500/20 text-orange-300'
+                        : 'border-teal-400/50 bg-teal-500/20 text-teal-300';
+                    btn.className = `py-3 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all border ${activeCls}`;
                 } else {
-                    alert("System initialized! Please refresh the page once.");
+                    btn.className = 'py-3 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all surface-sub text-sec hover:border-white/25';
                 }
+            });
+
+            const branchContainer = document.getElementById('sw-branch-container');
+            const branchCards = document.getElementById('sw-branch-cards');
+            const chContainer = document.getElementById('sw-chapter-container');
+
+            if (pri === 'physics') {
+                swBranch = 'Physics';
+                branchContainer.classList.add('hidden');
+                chContainer.classList.remove('hidden');
+                document.getElementById('sw-chapter-step-label').innerText = '2. Select Physics Chapter (29)';
+                renderSwChapterList();
+            } else if (pri === 'chemistry') {
+                swBranch = null;
+                branchContainer.classList.remove('hidden');
+                chContainer.classList.add('hidden');
+                branchCards.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+                branchCards.innerHTML = ['Physical Chemistry', 'Organic Chemistry', 'Inorganic Chemistry'].map(b => {
+                    const m = DISCIPLINES[b];
+                    const count = MASTER_CHAPTERS.filter(c => c.branch === b).length;
+                    return `<button onclick="swSelectBranch('${b}')" class="p-3.5 rounded-2xl border text-left transition-all hover:scale-[1.01] ${m.badge}">
+                        <div class="text-xs font-black uppercase">${b}</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">${count} Chapters • Target ≤ ${m.targetSec}s/Q</div>
+                    </button>`;
+                }).join('');
             } else {
-                alert("Please allow notification access.");
+                swBranch = null;
+                branchContainer.classList.remove('hidden');
+                chContainer.classList.add('hidden');
+                branchCards.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+                branchCards.innerHTML = ['Botany', 'Zoology'].map(b => {
+                    const m = DISCIPLINES[b];
+                    const count = MASTER_CHAPTERS.filter(c => c.branch === b).length;
+                    return `<button onclick="swSelectBranch('${b}')" class="p-3.5 rounded-2xl border text-left transition-all hover:scale-[1.01] ${m.badge}">
+                        <div class="text-xs font-black uppercase">${b}</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">${count} Chapters • Target ≤ ${m.targetSec}s/Q</div>
+                    </button>`;
+                }).join('');
+            }
+        }
+
+        function swSelectBranch(branch) {
+            swBranch = branch;
+            document.getElementById('sw-chapter-container').classList.remove('hidden');
+            document.getElementById('sw-chapter-step-label').innerText = `3. Select ${branch} Chapter`;
+            renderSwChapterList();
+        }
+
+        function swSetClassFilter(cls) {
+            swClassFilter = cls;
+            ['ALL', '11', '12'].forEach(c => {
+                const el = document.getElementById(`sw-cls-${c}`);
+                el.className = c === cls
+                    ? 'px-2.5 py-1 rounded-lg text-[10px] font-black bg-yellow-500 text-slate-950'
+                    : 'px-2.5 py-1 rounded-lg text-[10px] font-bold surface-sub text-sec';
+            });
+            renderSwChapterList();
+        }
+
+        function renderSwChapterList() {
+            if (!swBranch) return;
+            const q = document.getElementById('sw-chapter-search').value.toLowerCase();
+            const list = MASTER_CHAPTERS.filter(c =>
+                c.branch === swBranch &&
+                (swClassFilter === 'ALL' || c.cls === swClassFilter) &&
+                (!q || c.name.toLowerCase().includes(q))
+            );
+            const m = DISCIPLINES[swBranch];
+            const el = document.getElementById('sw-chapter-list');
+            if (!list.length) {
+                el.innerHTML = `<div class="col-span-2 text-center py-4 text-xs text-mut">No chapters found.</div>`;
+                return;
+            }
+            el.innerHTML = list.map(c => `
+                <button onclick="launchChapterStopwatch('${c.id}')" class="surface-sub hover:border-yellow-500/60 rounded-xl p-2.5 text-left transition-all flex items-center justify-between gap-2 group">
+                    <div class="min-w-0">
+                        <span class="text-[9px] font-black px-1.5 py-0.5 rounded border ${m.badge} mr-1.5">11th</span>
+                        <span class="text-xs font-bold group-hover:text-yellow-400 transition-colors">${escapeHTML(c.name)}</span>
+                    </div>
+                    <span class="text-[10px] font-black text-cyan-400 shrink-0">⏱ →</span>
+                </button>
+            `.replace('11th', `Cl ${c.cls}`)).join('');
+        }
+
+        function launchChapterStopwatch(chapterId) {
+            const ch = MASTER_CHAPTERS.find(c => c.id === chapterId);
+            if (!ch) return;
+            if (swRunning) discardCurrentLap();
+            swSelectedChapter = ch;
+            swSessionLaps = [];
+
+            const m = DISCIPLINES[ch.branch];
+            document.getElementById('sw-selector-panel').classList.add('hidden');
+            document.getElementById('sw-active-stage').classList.remove('hidden');
+
+            const pill = document.getElementById('sw-branch-pill');
+            pill.className = `px-2.5 py-1 rounded-lg text-[10px] font-black uppercase border ${m.badge}`;
+            pill.innerText = `${ch.branch} • Cl ${ch.cls}`;
+            document.getElementById('sw-breadcrumb-chapter').innerText = ch.name;
+            document.getElementById('sw-target-hint').innerText = `NEET Target: ≤ ${m.targetSec}s / Q`;
+
+            updateStopwatchIdleUI();
+            renderSwSessionStats();
+            if (activeView !== 'command') switchView('command');
+        }
+
+        function swShowSelector() {
+            if (swRunning) discardCurrentLap();
+            swSelectedChapter = null;
+            document.getElementById('sw-active-stage').classList.add('hidden');
+            document.getElementById('sw-selector-panel').classList.remove('hidden');
+        }
+
+        function formatSwDisplay(ms) {
+            const totalCs = Math.floor(ms / 10);
+            const cs = totalCs % 100;
+            const totalSec = Math.floor(totalCs / 100);
+            const sec = totalSec % 60;
+            const min = Math.floor(totalSec / 60);
+            return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}.<span class="text-4xl sm:text-5xl opacity-80">${String(cs).padStart(2, '0')}</span>`;
+        }
+
+        function updateStopwatchIdleUI() {
+            const m = swSelectedChapter ? DISCIPLINES[swSelectedChapter.branch] : DISCIPLINES['Physics'];
+            const btn = document.getElementById('sw-main-btn');
+            const ring = document.getElementById('sw-ring-box');
+            btn.className = `w-full max-w-md mx-auto mt-3 py-4 px-6 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider transition-all active:scale-[0.98] shadow-xl ${m.btnBg}`;
+            btn.innerText = `▶ START QUESTION #${swSessionLaps.length + 1} (SPACE)`;
+            ring.className = `surface-sub rounded-3xl p-6 text-center border-2 transition-all ${m.ring}`;
+            document.getElementById('sw-status-pill').innerText = 'READY TO PRACTICE';
+            document.getElementById('sw-status-pill').className = 'text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-sec';
+        }
+
+        function swTick() {
+            if (!swRunning) return;
+            const elapsed = performance.now() - swStartPerf;
+            document.getElementById('sw-display').innerHTML = formatSwDisplay(elapsed);
+            swRafId = requestAnimationFrame(swTick);
+        }
+
+        function handleStopwatchToggle() {
+            if (!swSelectedChapter) return;
+            // Blur button so Spacebar never double-triggers click + keydown
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+                document.activeElement.blur();
+            }
+
+            if (!swRunning) {
+                // START QUESTION
+                swRunning = true;
+                swStartPerf = performance.now();
+                document.getElementById('sw-display').innerHTML = formatSwDisplay(0);
+                const btn = document.getElementById('sw-main-btn');
+                btn.className = 'w-full max-w-md mx-auto mt-3 py-4 px-6 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider transition-all active:scale-[0.98] shadow-xl bg-red-600 hover:bg-red-500 text-white sw-running-pulse';
+                btn.innerText = `⏹ STOP & LOG Q#${swSessionLaps.length + 1} (SPACE)`;
+                document.getElementById('sw-status-pill').innerText = 'TIMING IN PROGRESS...';
+                document.getElementById('sw-status-pill').className = 'text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-red-500/20 text-red-400';
+                swRafId = requestAnimationFrame(swTick);
+            } else {
+                // STOP & AUTO-LOG +1 QUESTION
+                swRunning = false;
+                cancelAnimationFrame(swRafId);
+                const elapsedMs = Math.max(100, Math.round(performance.now() - swStartPerf));
+                document.getElementById('sw-display').innerHTML = formatSwDisplay(elapsedMs);
+
+                const record = {
+                    id: Date.now() + Math.random(),
+                    date: selectedDate,
+                    subject: swSelectedChapter.subject,
+                    branch: swSelectedChapter.branch,
+                    chapterId: swSelectedChapter.id,
+                    chapterName: swSelectedChapter.name,
+                    ms: elapsedMs,
+                    count: 1
+                };
+                swLogs.push(record);
+                localStorage.setItem('aiims_stopwatch_logs_2027', JSON.stringify(swLogs));
+
+                // Increment backward-compatible practice_marathon_2026
+                db[record.subject][selectedDate] = (parseInt(db[record.subject][selectedDate]) || 0) + 1;
+                localStorage.setItem('practice_marathon_2026', JSON.stringify(db));
+
+                swSessionLaps.unshift(record);
+                if (document.getElementById('sw-sound-toggle').checked) playChime(true);
+
+                updateStopwatchIdleUI();
+                renderSwSessionStats();
+                updateManzilMeter();
+                renderDisciplineSummaryStrip();
+                renderCalendar();
+                showToast(`Q#${swSessionLaps.length} Logged: ${(elapsedMs / 1000).toFixed(2)}s`, 'success');
+            }
+        }
+
+        function discardCurrentLap() {
+            swRunning = false;
+            cancelAnimationFrame(swRafId);
+            document.getElementById('sw-display').innerHTML = formatSwDisplay(0);
+            updateStopwatchIdleUI();
+        }
+
+        function undoLastQuestion() {
+            if (!swSessionLaps.length) {
+                showToast('No logged question in this session to undo.', 'warn');
+                return;
+            }
+            const last = swSessionLaps.shift();
+            swLogs = swLogs.filter(l => l.id !== last.id);
+            localStorage.setItem('aiims_stopwatch_logs_2027', JSON.stringify(swLogs));
+
+            const cur = parseInt(db[last.subject][last.date]) || 0;
+            db[last.subject][last.date] = Math.max(0, cur - (last.count || 1));
+            if (db[last.subject][last.date] === 0) delete db[last.subject][last.date];
+            localStorage.setItem('practice_marathon_2026', JSON.stringify(db));
+
+            updateStopwatchIdleUI();
+            renderSwSessionStats();
+            updateManzilMeter();
+            renderDisciplineSummaryStrip();
+            renderCalendar();
+            showToast('Last logged question undone.', 'warn');
+        }
+
+        function toggleManualDrawer() {
+            document.getElementById('sw-manual-drawer').classList.toggle('hidden');
+        }
+
+        function submitManualBulkLog() {
+            if (!swSelectedChapter) return;
+            const count = parseInt(document.getElementById('manual-mcq-count').value);
+            const totalMin = parseFloat(document.getElementById('manual-total-min').value) || 0;
+            if (isNaN(count) || count <= 0) {
+                showToast('Enter a valid MCQ count.', 'warn');
+                return;
+            }
+            const msPerQ = totalMin > 0 ? Math.round((totalMin * 60000) / count) : 0;
+            const record = {
+                id: Date.now() + Math.random(),
+                date: selectedDate,
+                subject: swSelectedChapter.subject,
+                branch: swSelectedChapter.branch,
+                chapterId: swSelectedChapter.id,
+                chapterName: swSelectedChapter.name,
+                ms: msPerQ,
+                count: count
+            };
+            swLogs.push(record);
+            localStorage.setItem('aiims_stopwatch_logs_2027', JSON.stringify(swLogs));
+
+            db[record.subject][selectedDate] = (parseInt(db[record.subject][selectedDate]) || 0) + count;
+            localStorage.setItem('practice_marathon_2026', JSON.stringify(db));
+
+            document.getElementById('manual-mcq-count').value = '';
+            document.getElementById('manual-total-min').value = '';
+            document.getElementById('sw-manual-drawer').classList.add('hidden');
+
+            renderSwSessionStats();
+            updateManzilMeter();
+            renderDisciplineSummaryStrip();
+            renderCalendar();
+            showToast(`Bulk logged +${count} MCQs for ${swSelectedChapter.name}`, 'success');
+        }
+
+        function renderSwSessionStats() {
+            if (!swSelectedChapter) return;
+            const sessCount = swSessionLaps.length;
+            const sessAvg = sessCount ? swSessionLaps.reduce((a, b) => a + b.ms, 0) / sessCount : 0;
+
+            const chTimed = swLogs.filter(l => l.chapterId === swSelectedChapter.id && l.ms > 0);
+            let chTotalMs = 0, chTotalQ = 0;
+            chTimed.forEach(l => { chTotalMs += l.ms * (l.count || 1); chTotalQ += (l.count || 1); });
+            const chAvg = chTotalQ ? chTotalMs / chTotalQ : 0;
+
+            document.getElementById('sw-session-qs').innerText = sessCount;
+            document.getElementById('sw-session-avg').innerText = sessAvg ? formatSec(sessAvg) : '—';
+            document.getElementById('sw-chapter-alltime-avg').innerText = chAvg ? formatSec(chAvg) : '—';
+
+            const feed = document.getElementById('sw-lap-feed');
+            if (!sessCount) {
+                feed.innerHTML = `<span class="text-[11px] text-mut italic">Press SPACE or click Start to time your first question...</span>`;
+            } else {
+                feed.innerHTML = swSessionLaps.map((l, idx) => `
+                    <span class="surface-sub px-2.5 py-1 rounded-lg text-[10px] font-mono-num font-bold">
+                        Q#${sessCount - idx}: <span class="text-cyan-400">${(l.ms / 1000).toFixed(2)}s</span>
+                    </span>
+                `).join('');
+            }
+        }
+
+        // Global Spacebar Handler with Input & Repeat Safety
+        window.addEventListener('keydown', (e) => {
+            if (e.code !== 'Space' && e.key !== ' ') return;
+            if (e.repeat) return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (activeView === 'command' && swSelectedChapter) {
+                e.preventDefault();
+                handleStopwatchToggle();
             }
         });
-    }
 
-    function updateLiveCounters() {
-        const now = new Date().getTime();
-        const diff = targetDate - now;
-        if (diff <= 0) return;
+        /* =====================================================================
+           7. 6-DISCIPLINE STATS ENGINE & SUMMARY STRIP
+           ===================================================================== */
+        function computeDisciplineStats() {
+            const stats = {};
+            DISC_ORDER.forEach(d => {
+                stats[d] = { totalQ: 0, timedQ: 0, totalMs: 0, fastestMs: Infinity, slowestMs: 0 };
+            });
 
-        const totalSeconds = Math.floor(diff / 1000);
-        const totalMinutes = Math.floor(totalSeconds / 60);
-        const totalHours = Math.floor(totalMinutes / 60);
-        const totalDays = Math.floor(totalHours / 24);
+            swLogs.forEach(l => {
+                const s = stats[l.branch];
+                if (!s) return;
+                const c = l.count || 1;
+                s.totalQ += c;
+                if (l.ms > 0) {
+                    s.timedQ += c;
+                    s.totalMs += l.ms * c;
+                    if (l.ms < s.fastestMs) s.fastestMs = l.ms;
+                    if (l.ms > s.slowestMs) s.slowestMs = l.ms;
+                }
+            });
+            return stats;
+        }
 
-        // Slot 1: Unchanged Independent Calendar Metrics
-        const absMonths = Math.floor(totalDays / 30.44);
-        const absWeeks = Math.floor(totalDays / 7);
-        const absDays = totalDays;
+        function getSpeedStatus(avgMs, targetSec) {
+            if (!avgMs) return { label: 'No Timed Data', cls: 'bg-white/10 text-mut' };
+            const sec = avgMs / 1000;
+            if (sec <= targetSec) return { label: 'AIIMS Pace', cls: 'bg-emerald-500/20 text-emerald-400' };
+            if (sec <= targetSec * 1.25) return { label: 'On Track', cls: 'bg-yellow-500/20 text-yellow-400' };
+            return { label: 'Speed Up', cls: 'bg-red-500/20 text-red-400' };
+        }
 
-        // Slot 2: Continuous Total Hours alongside standard active countdown
-        const clockMinutes = totalMinutes % 60;
-        const clockSeconds = totalSeconds % 60;
+        function renderDisciplineSummaryStrip() {
+            const stats = computeDisciplineStats();
+            const container = document.getElementById('discipline-summary-strip');
+            container.innerHTML = DISC_ORDER.map(d => {
+                const m = DISCIPLINES[d];
+                const s = stats[d];
+                const avgMs = s.timedQ ? s.totalMs / s.timedQ : 0;
+                const st = getSpeedStatus(avgMs, m.targetSec);
+                return `
+                    <div class="glass rounded-2xl p-3.5 border-t-2" style="border-top-color:${m.color}">
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[10px] font-black uppercase truncate" style="color:${m.color}">${d.replace(' Chemistry',' Chem')}</span>
+                            <span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                        </div>
+                        <div class="text-xl font-black font-mono-num">${avgMs ? formatSec(avgMs) : '—'}</div>
+                        <div class="flex items-center justify-between text-[9px] text-sec mt-1.5 font-mono-num">
+                            <span>${s.totalQ} Qs</span>
+                            <span>Best: ${s.fastestMs < Infinity ? formatSec(s.fastestMs) : '—'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-        // Render Slot 1
-        document.getElementById("absMonths").innerText = absMonths.toString().padStart(2, '0');
-        document.getElementById("absWeeks").innerText = absWeeks.toString().padStart(2, '0');
-        document.getElementById("absDays").innerText = absDays.toString().padStart(2, '0');
+        /* =====================================================================
+           8. MANZIL METER, STREAK & PRACTICE CALENDAR
+           ===================================================================== */
+        let calSubject = 'all';
+        let calSubBranch = 'ALL';
+        let monthlyChart = null;
 
-        // Render Slot 2 (Shows full 7400+ running values)
-        document.getElementById("runningHours").innerText = totalHours.toLocaleString();
-        document.getElementById("clockMinutes").innerText = clockMinutes.toString().padStart(2, '0');
-        document.getElementById("clockSeconds").innerText = clockSeconds.toString().padStart(2, '0');
-    }
-    
-    setInterval(updateLiveCounters, 1000);
-    updateLiveCounters();
-</script>
+        function getDayTotalAllSubjects(dateKey) {
+            return (parseInt(db.physics[dateKey]) || 0) +
+                   (parseInt(db.chemistry[dateKey]) || 0) +
+                   (parseInt(db.biology[dateKey]) || 0);
+        }
 
+        function computeStreak() {
+            let streak = 0;
+            const cur = new Date();
+            if (getDayTotalAllSubjects(getLocalDateKey(cur)) === 0) cur.setDate(cur.getDate() - 1);
+            while (getDayTotalAllSubjects(getLocalDateKey(cur)) > 0) {
+                streak++;
+                cur.setDate(cur.getDate() - 1);
+                if (streak > 1000) break;
+            }
+            return streak;
+        }
+
+        function updateManzilMeter() {
+            let total = 0;
+            ['physics', 'chemistry', 'biology'].forEach(s => {
+                Object.values(db[s]).forEach(v => { total += (parseInt(v) || 0); });
+            });
+            const pct = Math.min((total / TOTAL_GOAL) * 100, 100);
+            const daysLeft = Math.max(1, Math.ceil((TARGET_DATE_MS - Date.now()) / 86400000));
+            const pace = Math.ceil(Math.max(0, TOTAL_GOAL - total) / daysLeft);
+            const streak = computeStreak();
+            const todayMCQs = getDayTotalAllSubjects(REAL_TODAY);
+
+            // Today's Avg Time/Q from stopwatch logs
+            const todayTimed = swLogs.filter(l => l.date === REAL_TODAY && l.ms > 0);
+            let tMs = 0, tQ = 0;
+            todayTimed.forEach(l => { tMs += l.ms * (l.count || 1); tQ += (l.count || 1); });
+
+            document.getElementById('total-mcq-display').innerText = total.toLocaleString();
+            document.getElementById('manzil-percent').innerText = `${pct.toFixed(1)}%`;
+            document.getElementById('manzil-today-mcqs').innerText = todayMCQs;
+            document.getElementById('manzil-today-avg').innerText = tQ ? formatSec(tMs / tQ) : '—';
+            document.getElementById('manzil-streak').innerText = `${streak}d`;
+            document.getElementById('header-streak').innerText = `${streak}d`;
+            document.getElementById('manzil-pace').innerText = `${pace} MCQs / day`;
+            document.getElementById('mohit-walker').style.left = `${(pct / 100) * 88}%`;
+        }
+
+        function setCalSubject(sub) {
+            calSubject = sub;
+            calSubBranch = 'ALL';
+            ['all', 'physics', 'chemistry', 'biology'].forEach(s => {
+                const el = document.getElementById(`cal-tab-${s}`);
+                el.className = s === sub
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-yellow-500 text-slate-950 transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-sec transition-all';
+            });
+
+            const bar = document.getElementById('cal-subbranch-bar');
+            if (sub === 'chemistry' || sub === 'biology') {
+                bar.classList.remove('hidden');
+                const branches = sub === 'chemistry'
+                    ? ['ALL', 'Physical Chemistry', 'Organic Chemistry', 'Inorganic Chemistry']
+                    : ['ALL', 'Botany', 'Zoology'];
+                bar.innerHTML = branches.map(b => `
+                    <button onclick="setCalSubBranch('${b}')" id="cal-sb-${b.replace(/\s+/g,'')}"
+                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${b === 'ALL' ? 'bg-blue-600 text-white' : 'surface-sub text-sec'}">
+                        ${b === 'ALL' ? 'All Branches' : b}
+                    </button>
+                `).join('');
+            } else {
+                bar.classList.add('hidden');
+            }
+            renderCalendar();
+        }
+
+        function setCalSubBranch(b) {
+            calSubBranch = b;
+            document.querySelectorAll('#cal-subbranch-bar button').forEach(btn => {
+                btn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all surface-sub text-sec';
+            });
+            const act = document.getElementById(`cal-sb-${b.replace(/\s+/g,'')}`);
+            if (act) act.className = 'px-2.5 py-1 rounded-lg text-[10px] font-black transition-all bg-blue-600 text-white';
+            renderCalendar();
+        }
+
+        function getCalendarDayCount(dateKey) {
+            if (calSubBranch !== 'ALL') {
+                return swLogs.filter(l => l.date === dateKey && l.branch === calSubBranch)
+                             .reduce((a, b) => a + (b.count || 1), 0);
+            }
+            if (calSubject === 'all') return getDayTotalAllSubjects(dateKey);
+            return parseInt(db[calSubject][dateKey]) || 0;
+        }
+
+        function selectDate(dateKey) {
+            selectedDate = dateKey;
+            toggleResetPanel(false);
+            renderCalendar();
+        }
+
+        function changeMonth(delta) {
+            viewMonthDate.setMonth(viewMonthDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function jumpToToday() {
+            viewMonthDate = new Date();
+            selectedDate = REAL_TODAY;
+            renderCalendar();
+        }
+
+        function toggleResetPanel(force) {
+            const box = document.getElementById('reset-confirm-box');
+            const show = typeof force === 'boolean' ? force : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !show);
+            if (show) {
+                document.getElementById('reset-date-label').innerText = selectedDate;
+                const curBtn = document.getElementById('reset-current-btn');
+                curBtn.classList.toggle('hidden', calSubject === 'all');
+                curBtn.innerText = `Reset ${calSubject.toUpperCase()} Only`;
+            }
+        }
+
+        function confirmResetDay(scope) {
+            if (scope === 'current' && calSubject !== 'all') {
+                delete db[calSubject][selectedDate];
+                swLogs = swLogs.filter(l => !(l.date === selectedDate && l.subject === calSubject));
+                showToast(`Reset ${calSubject.toUpperCase()} for ${selectedDate}`, 'warn');
+            } else {
+                delete db.physics[selectedDate];
+                delete db.chemistry[selectedDate];
+                delete db.biology[selectedDate];
+                swLogs = swLogs.filter(l => l.date !== selectedDate);
+                showToast(`Reset all MCQs for ${selectedDate}`, 'warn');
+            }
+            localStorage.setItem('practice_marathon_2026', JSON.stringify(db));
+            localStorage.setItem('aiims_stopwatch_logs_2027', JSON.stringify(swLogs));
+            toggleResetPanel(false);
+            renderCalendar();
+            updateManzilMeter();
+            renderDisciplineSummaryStrip();
+        }
+
+        function renderCalendar() {
+            const y = viewMonthDate.getFullYear(), m = viewMonthDate.getMonth();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const firstDay = new Date(y, m, 1).getDay();
+
+            document.getElementById('month-display').innerText = viewMonthDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            document.getElementById('sw-active-date-badge').innerText = selectedDate === REAL_TODAY ? `${selectedDate} (Today)` : selectedDate;
+            document.getElementById('cal-selected-info').innerText = `${selectedDate}: ${getCalendarDayCount(selectedDate)} MCQs`;
+
+            const container = document.getElementById('calendar-days');
+            let html = '';
+            for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+            let scores = [], monthSum = 0;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const count = getCalendarDayCount(dateKey);
+                scores.push(count);
+                monthSum += count;
+
+                let colorCls = 'surface-sub opacity-60 hover:opacity-100';
+                if (count >= 100) colorCls = 'bg-emerald-600 text-white border-emerald-400/40 font-bold';
+                else if (count >= 50) colorCls = 'bg-yellow-500 text-slate-950 border-yellow-300/60 font-black';
+                else if (count > 0) colorCls = 'bg-blue-600 text-white border-blue-400/40 font-bold';
+
+                const isToday = dateKey === REAL_TODAY ? 'today-sparkle' : '';
+                const isSel = dateKey === selectedDate ? 'selected-date' : '';
+                html += `
+                    <div onclick="selectDate('${dateKey}')" class="aspect-square flex flex-col items-center justify-center rounded-xl text-[11px] border cursor-pointer transition-all ${colorCls} ${isToday} ${isSel}">
+                        <span>${d}</span>
+                        ${count > 0 ? `<span class="text-[8px] opacity-90 font-mono-num leading-none">${count}</span>` : ''}
+                    </div>`;
+            }
+            container.innerHTML = html;
+            document.getElementById('month-total-badge').innerText = `${monthSum.toLocaleString()} MCQs`;
+            renderMonthlyChart(scores);
+        }
+
+        function renderMonthlyChart(scores) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            if (monthlyChart) monthlyChart.destroy();
+            const isLight = document.body.classList.contains('light-theme');
+            const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)';
+            const tickColor = isLight ? '#475569' : '#94a3b8';
+
+            const barColor = calSubBranch !== 'ALL' ? DISCIPLINES[calSubBranch].color
+                : calSubject === 'chemistry' ? '#f97316'
+                : calSubject === 'biology' ? '#14b8a6' : '#38bdf8';
+
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: scores.map((_, i) => i + 1),
+                    datasets: [{ data: scores, backgroundColor: barColor, borderRadius: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+                        x: { grid: { display: false }, ticks: { color: tickColor } }
+                    }
+                }
+            });
+        }
+
+        /* =====================================================================
+           9. SYLLABUS VIEW (81 CHAPTERS)
+           ===================================================================== */
+        let sylFilterDisc = 'ALL';
+        const SYL_STATUS = [
+            { label: 'Not Started', cls: 'bg-slate-500/20 text-slate-300 border-slate-500/30' },
+            { label: 'In Progress', cls: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40' },
+            { label: 'Completed',   cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+        ];
+
+        function getChapterState(id) {
+            if (!syllabusState[id]) syllabusState[id] = { status: 0, r: [false, false, false] };
+            return syllabusState[id];
+        }
+
+        function cycleSylStatus(id) {
+            const st = getChapterState(id);
+            st.status = (st.status + 1) % 3;
+            localStorage.setItem('aiims_syllabus_2027', JSON.stringify(syllabusState));
+            renderSyllabus();
+        }
+
+        function toggleSylRev(id, idx) {
+            const st = getChapterState(id);
+            st.r[idx] = !st.r[idx];
+            localStorage.setItem('aiims_syllabus_2027', JSON.stringify(syllabusState));
+            renderSyllabus();
+        }
+
+        function setSylFilterDisc(d) {
+            sylFilterDisc = d;
+            renderSyllabus();
+        }
+
+        function renderSyllabus() {
+            // Overall & Per-Discipline progress
+            const calcPct = arr => arr.length ? Math.round((arr.reduce((a, c) => a + getChapterState(c.id).status, 0) / (arr.length * 2)) * 100) : 0;
+            document.getElementById('syl-overall-pct').innerText = `${calcPct(MASTER_CHAPTERS)}%`;
+
+            document.getElementById('syl-progress-grid').innerHTML = DISC_ORDER.map(d => {
+                const m = DISCIPLINES[d];
+                const pct = calcPct(MASTER_CHAPTERS.filter(c => c.branch === d));
+                return `<div class="surface-sub rounded-2xl p-2.5">
+                    <div class="flex justify-between text-[9px] font-black uppercase mb-1">
+                        <span style="color:${m.color}">${d.replace(' Chemistry',' Chem')}</span>
+                        <span class="font-mono-num">${pct}%</span>
+                    </div>
+                    <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full transition-all" style="width:${pct}%; background:${m.color}"></div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Filter Pills
+            const pills = ['ALL', ...DISC_ORDER];
+            document.getElementById('syl-filter-pills').innerHTML = pills.map(d => {
+                const active = sylFilterDisc === d;
+                const label = d === 'ALL' ? 'All (81)' : d.replace(' Chemistry', ' Chem');
+                return `<button onclick="setSylFilterDisc('${d}')" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all ${active ? 'bg-yellow-500 text-slate-950' : 'surface-sub text-sec'}">${label}</button>`;
+            }).join('');
+
+            // Precompute MCQ & Avg Time per chapter
+            const chStats = {};
+            swLogs.forEach(l => {
+                if (!chStats[l.chapterId]) chStats[l.chapterId] = { q: 0, timedQ: 0, ms: 0 };
+                const c = l.count || 1;
+                chStats[l.chapterId].q += c;
+                if (l.ms > 0) { chStats[l.chapterId].timedQ += c; chStats[l.chapterId].ms += l.ms * c; }
+            });
+
+            const clsFilter = document.getElementById('syl-class-filter').value;
+            const search = document.getElementById('syl-search').value.toLowerCase();
+
+            const filtered = MASTER_CHAPTERS.filter(c =>
+                (sylFilterDisc === 'ALL' || c.branch === sylFilterDisc) &&
+                (clsFilter === 'ALL' || c.cls === clsFilter) &&
+                (!search || c.name.toLowerCase().includes(search))
+            );
+
+            const container = document.getElementById('syllabus-list');
+            if (!filtered.length) {
+                container.innerHTML = `<div class="glass rounded-3xl p-8 text-center text-xs text-mut">No chapters match your filters.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const m = DISCIPLINES[c.branch];
+                const st = getChapterState(c.id);
+                const meta = SYL_STATUS[st.status];
+                const cs = chStats[c.id] || { q: 0, timedQ: 0, ms: 0 };
+                const avgStr = cs.timedQ ? formatSec(cs.ms / cs.timedQ) : '—';
+                return `
+                    <div class="glass rounded-2xl p-3.5 border-l-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3" style="border-left-color:${m.color}">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-md surface-sub text-sec">Cl ${c.cls}</span>
+                            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md border ${m.badge}">${c.branch}</span>
+                            <span class="text-xs sm:text-sm font-bold">${escapeHTML(c.name)}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
+                            <span class="text-[10px] font-mono-num text-sec surface-sub px-2.5 py-1 rounded-lg">
+                                ${cs.q} MCQs • Avg: <strong class="text-cyan-400">${avgStr}</strong>
+                            </span>
+                            <div class="flex items-center gap-1 text-[10px] font-bold">
+                                ${[0,1,2].map(i => `
+                                    <label class="surface-sub px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" ${st.r[i] ? 'checked' : ''} onchange="toggleSylRev('${c.id}', ${i})" class="accent-yellow-500">
+                                        <span>R${i+1}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <button onclick="cycleSylStatus('${c.id}')" class="px-2.5 py-1 rounded-xl text-[10px] font-black uppercase border ${meta.cls}">${meta.label}</button>
+                            <button onclick="launchChapterStopwatch('${c.id}')" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-3 py-1 rounded-xl text-[10px] uppercase">⏱ Practice</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           10. SPEED ANALYTICS VIEW
+           ===================================================================== */
+        let speedChart = null;
+        let lbSort = 'slowest';
+
+        function setLeaderboardSort(dir) {
+            lbSort = dir;
+            document.getElementById('lb-sort-slowest').className = dir === 'slowest'
+                ? 'px-3 py-1.5 rounded-xl text-[10px] font-black uppercase bg-red-500/20 text-red-300 border border-red-500/40'
+                : 'px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase surface-sub text-sec';
+            document.getElementById('lb-sort-fastest').className = dir === 'fastest'
+                ? 'px-3 py-1.5 rounded-xl text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase surface-sub text-sec';
+            renderSpeedAnalytics();
+        }
+
+        function renderSpeedAnalytics() {
+            const stats = computeDisciplineStats();
+            document.getElementById('analytics-discipline-cards').innerHTML = DISC_ORDER.map(d => {
+                const m = DISCIPLINES[d];
+                const s = stats[d];
+                const avgMs = s.timedQ ? s.totalMs / s.timedQ : 0;
+                const st = getSpeedStatus(avgMs, m.targetSec);
+                const totalMin = (s.totalMs / 60000).toFixed(1);
+                return `
+                    <div class="glass rounded-3xl p-5 border-t-4" style="border-top-color:${m.color}">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-black uppercase tracking-wider" style="color:${m.color}">${d}</h4>
+                            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between mb-3">
+                            <span class="text-3xl font-black font-mono-num">${avgMs ? formatSec(avgMs) : '—'}</span>
+                            <span class="text-[10px] text-sec">Target ≤ ${m.targetSec}s/Q</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] font-mono-num">
+                            <div class="surface-sub rounded-xl p-2"><span class="text-sec block">Total / Timed</span><strong>${s.totalQ} / ${s.timedQ}</strong></div>
+                            <div class="surface-sub rounded-xl p-2"><span class="text-sec block">Practice Time</span><strong>${totalMin} min</strong></div>
+                            <div class="surface-sub rounded-xl p-2"><span class="text-sec block">Fastest Q</span><strong class="text-emerald-400">${s.fastestMs < Infinity ? formatSec(s.fastestMs) : '—'}</strong></div>
+                            <div class="surface-sub rounded-xl p-2"><span class="text-sec block">Slowest Q</span><strong class="text-red-400">${s.slowestMs ? formatSec(s.slowestMs) : '—'}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Grouped Bar Chart
+            const ctx = document.getElementById('speedComparisonChart').getContext('2d');
+            if (speedChart) speedChart.destroy();
+            const isLight = document.body.classList.contains('light-theme');
+            const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)';
+            const tickColor = isLight ? '#475569' : '#94a3b8';
+
+            speedChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: DISC_ORDER.map(d => d.replace(' Chemistry', ' Chem')),
+                    datasets: [
+                        {
+                            label: 'Your Avg (sec/Q)',
+                            data: DISC_ORDER.map(d => stats[d].timedQ ? Number(((stats[d].totalMs / stats[d].timedQ) / 1000).toFixed(1)) : 0),
+                            backgroundColor: DISC_ORDER.map(d => DISCIPLINES[d].color),
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'NEET AIIMS Target (sec/Q)',
+                            data: DISC_ORDER.map(d => DISCIPLINES[d].targetSec),
+                            backgroundColor: 'rgba(234, 179, 8, 0.35)',
+                            borderColor: '#eab308',
+                            borderWidth: 1.5,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: tickColor, font: { size: 11, weight: 'bold' } } } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+                        x: { grid: { display: false }, ticks: { color: tickColor } }
+                    }
+                }
+            });
+
+            // Chapter Speed Leaderboard
+            const chMap = {};
+            swLogs.filter(l => l.ms > 0).forEach(l => {
+                if (!chMap[l.chapterId]) chMap[l.chapterId] = { id: l.chapterId, name: l.chapterName, branch: l.branch, q: 0, ms: 0, fast: Infinity, slow: 0 };
+                const o = chMap[l.chapterId];
+                const c = l.count || 1;
+                o.q += c; o.ms += l.ms * c;
+                if (l.ms < o.fast) o.fast = l.ms;
+                if (l.ms > o.slow) o.slow = l.ms;
+            });
+            const rows = Object.values(chMap).map(o => ({ ...o, avg: o.ms / o.q }));
+            rows.sort((a, b) => lbSort === 'slowest' ? b.avg - a.avg : a.avg - b.avg);
+
+            const tbody = document.getElementById('leaderboard-tbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-mut italic">No timed stopwatch data yet. Time a few MCQs in Command & Stopwatch!</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(r => {
+                    const m = DISCIPLINES[r.branch];
+                    return `
+                        <tr class="hover:bg-white/[0.02]">
+                            <td class="py-2.5 px-3 font-bold">${escapeHTML(r.name)}</td>
+                            <td class="py-2.5 px-3"><span class="text-[9px] font-black uppercase px-2 py-0.5 rounded border ${m.badge}">${r.branch}</span></td>
+                            <td class="py-2.5 px-3 text-right font-mono-num">${r.q}</td>
+                            <td class="py-2.5 px-3 text-right font-mono-num font-black text-cyan-400">${formatSec(r.avg)}</td>
+                            <td class="py-2.5 px-3 text-right font-mono-num text-emerald-400">${formatSec(r.fast)}</td>
+                            <td class="py-2.5 px-3 text-right font-mono-num text-red-400">${formatSec(r.slow)}</td>
+                            <td class="py-2.5 px-3 text-center"><button onclick="launchChapterStopwatch('${r.id}')" class="bg-cyan-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-[10px] uppercase">⏱ Practice</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        /* =====================================================================
+           11. FOCUS POMODORO, AMBIENT SYNTH & 720-MARK MOCK TRACKER
+           ===================================================================== */
+        let pomoFocusMin = 50, pomoBreakMin = 10, pomoLabel = 'NEET Marathon';
+        let pomoSecLeft = 50 * 60, pomoIsBreak = false, pomoTimer = null;
+
+        function updatePomoUI() {
+            const fmt = `${String(Math.floor(pomoSecLeft / 60)).padStart(2,'0')}:${String(pomoSecLeft % 60).padStart(2,'0')}`;
+            document.getElementById('pomo-display').innerText = fmt;
+            document.getElementById('zen-pomo-display').innerText = fmt;
+            const badge = `${pomoLabel.toUpperCase()} • ${pomoIsBreak ? 'BREAK' : 'FOCUS'}`;
+            document.getElementById('pomo-mode-badge').innerText = badge;
+            document.getElementById('zen-mode-label').innerText = badge;
+        }
+
+        function setPomodoroPreset(f, b, lbl) {
+            pausePomodoro();
+            pomoFocusMin = f; pomoBreakMin = b; pomoLabel = lbl; pomoIsBreak = false; pomoSecLeft = f * 60;
+            updatePomoUI();
+            document.querySelectorAll('.pomo-preset-btn').forEach(el => el.className = 'pomo-preset-btn surface-sub text-sec py-2 rounded-xl text-[10px] font-bold uppercase');
+            const act = document.getElementById(`preset-${f}`);
+            if (act) act.className = 'pomo-preset-btn bg-yellow-500/20 border border-yellow-500/50 text-yellow-400 py-2 rounded-xl text-[10px] font-black uppercase';
+        }
+
+        function startPomodoro() {
+            if (pomoTimer) return;
+            pomoTimer = setInterval(() => {
+                if (pomoSecLeft > 0) { pomoSecLeft--; updatePomoUI(); }
+                else {
+                    playChime(false);
+                    if (!pomoIsBreak && pomoBreakMin > 0) {
+                        pomoIsBreak = true; pomoSecLeft = pomoBreakMin * 60;
+                        showToast('Focus complete! Take a short break.', 'success');
+                    } else {
+                        pomoIsBreak = false; pomoSecLeft = pomoFocusMin * 60; pausePomodoro();
+                        showToast('Session finished!', 'info');
+                    }
+                    updatePomoUI();
+                }
+            }, 1000);
+        }
+
+        function pausePomodoro() { if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; } }
+        function resetPomodoro() { pausePomodoro(); pomoIsBreak = false; pomoSecLeft = pomoFocusMin * 60; updatePomoUI(); }
+        function toggleZenOverlay(show) { document.getElementById('zen-overlay').classList.toggle('hidden', !show); }
+
+        // Ambient Sound Synth
+        let activeAmbient = null, ambientNodes = [], ambientGain = null;
+        function stopAmbient() {
+            ambientNodes.forEach(n => { try { n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
+            ambientNodes = []; ambientGain = null; activeAmbient = null;
+            document.getElementById('ambient-status').innerText = 'Off';
+            document.querySelectorAll('.snd-btn').forEach(b => b.classList.remove('border-cyan-400', 'text-cyan-400'));
+        }
+
+        function toggleAmbientSound(type) {
+            if (activeAmbient === type) { stopAmbient(); return; }
+            stopAmbient();
+            try {
+                const ctx = getAudioCtx();
+                ambientGain = ctx.createGain();
+                ambientGain.gain.value = parseFloat(document.getElementById('ambient-volume').value) || 0.25;
+                ambientGain.connect(ctx.destination);
+
+                if (type === 'brown' || type === 'rain') {
+                    const buf = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
+                    const out = buf.getChannelData(0);
+                    let last = 0;
+                    for (let i = 0; i < out.length; i++) {
+                        const w = Math.random() * 2 - 1;
+                        out[i] = type === 'brown' ? ((last = (last + 0.02 * w) / 1.02) * 3.2) : (w * 0.35);
+                    }
+                    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+                    const flt = ctx.createBiquadFilter();
+                    flt.type = type === 'brown' ? 'lowpass' : 'bandpass';
+                    flt.frequency.value = type === 'brown' ? 320 : 1200;
+                    src.connect(flt); flt.connect(ambientGain); src.start();
+                    ambientNodes.push(src, flt);
+                } else {
+                    [110, 114, 220].forEach(f => {
+                        const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+                        const g = ctx.createGain(); g.gain.value = 0.12;
+                        osc.connect(g); g.connect(ambientGain); osc.start();
+                        ambientNodes.push(osc, g);
+                    });
+                }
+                activeAmbient = type;
+                document.getElementById('ambient-status').innerText = `Playing: ${type}`;
+                const b = document.getElementById(`snd-${type}`);
+                if (b) b.classList.add('border-cyan-400', 'text-cyan-400');
+            } catch (e) {}
+        }
+        function updateAmbientVolume(v) { if (ambientGain) ambientGain.gain.value = parseFloat(v); }
+
+        // Mock Tests
+        let mockChart = null;
+        function previewMockTotal() {
+            const t = (parseInt(document.getElementById('mock-phy').value)||0) + (parseInt(document.getElementById('mock-chem').value)||0) + (parseInt(document.getElementById('mock-bio').value)||0);
+            document.getElementById('mock-preview-total').innerText = `Total: ${t} / 720 (${((t/720)*100).toFixed(1)}%)`;
+        }
+
+        function addMockTest() {
+            const name = document.getElementById('mock-name').value.trim();
+            if (!name) { showToast('Enter a test name.', 'warn'); return; }
+            const date = document.getElementById('mock-date').value || REAL_TODAY;
+            const phy = parseInt(document.getElementById('mock-phy').value) || 0;
+            const chem = parseInt(document.getElementById('mock-chem').value) || 0;
+            const bio = parseInt(document.getElementById('mock-bio').value) || 0;
+            const total = phy + chem + bio;
+            mocks.push({ id: Date.now(), name, date, phy, chem, bio, total });
+            mocks.sort((a, b) => a.date.localeCompare(b.date));
+            localStorage.setItem('aiims_mocks_2027', JSON.stringify(mocks));
+            ['mock-name','mock-phy','mock-chem','mock-bio'].forEach(id => document.getElementById(id).value = '');
+            previewMockTotal(); renderMocks();
+            showToast(`Saved ${name}: ${total}/720`, 'success');
+        }
+
+        function deleteMockTest(id) {
+            mocks = mocks.filter(m => m.id !== id);
+            localStorage.setItem('aiims_mocks_2027', JSON.stringify(mocks));
+            renderMocks();
+        }
+
+        function renderMocks() {
+            document.getElementById('mock-kpi-count').innerText = mocks.length;
+            if (mocks.length) {
+                document.getElementById('mock-kpi-latest').innerText = `${mocks[mocks.length-1].total}/720`;
+                document.getElementById('mock-kpi-highest').innerText = `${Math.max(...mocks.map(m => m.total))}/720`;
+                document.getElementById('mock-kpi-avg').innerText = `${Math.round(mocks.reduce((a,b)=>a+b.total,0)/mocks.length)}/720`;
+            } else {
+                ['mock-kpi-latest','mock-kpi-highest','mock-kpi-avg'].forEach(id => document.getElementById(id).innerText = '—');
+            }
+            const tb = document.getElementById('mock-table-body');
+            tb.innerHTML = mocks.length ? [...mocks].reverse().map(m => `
+                <tr class="hover:bg-white/[0.02]">
+                    <td class="py-2 px-3 font-mono-num text-sec">${m.date}</td>
+                    <td class="py-2 px-3 font-bold">${escapeHTML(m.name)}</td>
+                    <td class="py-2 px-3 text-right font-mono-num text-sky-400">${m.phy}</td>
+                    <td class="py-2 px-3 text-right font-mono-num text-orange-400">${m.chem}</td>
+                    <td class="py-2 px-3 text-right font-mono-num text-teal-400">${m.bio}</td>
+                    <td class="py-2 px-3 text-right font-mono-num font-black text-yellow-500">${m.total}</td>
+                    <td class="py-2 px-3 text-right font-mono-num">${((m.total/720)*100).toFixed(1)}%</td>
+                    <td class="py-2 px-3 text-center"><button onclick="deleteMockTest(${m.id})" class="text-red-400">✕</button></td>
+                </tr>`).join('') : `<tr><td colspan="8" class="py-6 text-center text-mut italic">No mock tests logged yet.</td></tr>`;
+            renderMockChart();
+        }
+
+        function renderMockChart() {
+            const ctx = document.getElementById('mockChart').getContext('2d');
+            if (mockChart) mockChart.destroy();
+            const isLight = document.body.classList.contains('light-theme');
+            const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)';
+            const tickColor = isLight ? '#475569' : '#94a3b8';
+            const labels = mocks.length ? mocks.map(m => m.name) : ['Start'];
+            mockChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Score (/720)', data: mocks.length ? mocks.map(m => m.total) : [0], borderColor: '#00d2ff', backgroundColor: 'rgba(0,210,255,0.15)', fill: true, tension: 0.35 },
+                        { label: 'AIIMS Target (700)', data: labels.map(() => 700), borderColor: '#eab308', borderDash: [6, 6], pointRadius: 0, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: tickColor, font: { size: 11, weight: 'bold' } } } },
+                    scales: {
+                        y: { min: 0, max: 720, grid: { color: gridColor }, ticks: { color: tickColor } },
+                        x: { grid: { display: false }, ticks: { color: tickColor } }
+                    }
+                }
+            });
+        }
+
+        /* =====================================================================
+           12. JSON BACKUP EXPORT & IMPORT
+           ===================================================================== */
+        function exportBackupJSON() {
+            const payload = {
+                version: '2027.2',
+                exportedAt: new Date().toISOString(),
+                practice_marathon_2026: db,
+                aiims_stopwatch_logs_2027: swLogs,
+                aiims_syllabus_2027: syllabusState,
+                aiims_mocks_2027: mocks,
+                aiims_prefs_2027: prefs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'mission-aiims-2027-backup.json'; a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exported!', 'success');
+        }
+
+        function handleImportJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.practice_marathon_2026) { db = data.practice_marathon_2026; localStorage.setItem('practice_marathon_2026', JSON.stringify(db)); }
+                    if (data.aiims_stopwatch_logs_2027) { swLogs = data.aiims_stopwatch_logs_2027; localStorage.setItem('aiims_stopwatch_logs_2027', JSON.stringify(swLogs)); }
+                    if (data.aiims_syllabus_2027) { syllabusState = data.aiims_syllabus_2027; localStorage.setItem('aiims_syllabus_2027', JSON.stringify(syllabusState)); }
+                    if (data.aiims_mocks_2027) { mocks = data.aiims_mocks_2027; localStorage.setItem('aiims_mocks_2027', JSON.stringify(mocks)); }
+                    if (data.aiims_prefs_2027) { prefs = data.aiims_prefs_2027; localStorage.setItem('aiims_prefs_2027', JSON.stringify(prefs)); }
+                    applyTheme(); updateManzilMeter(); renderDisciplineSummaryStrip(); renderCalendar();
+                    showToast('Backup restored successfully!', 'success');
+                } catch (err) { showToast('Invalid JSON backup file.', 'error'); }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /* =====================================================================
+           13. INITIALIZATION
+           ===================================================================== */
+        window.onload = () => {
+            REAL_TODAY = getLocalDateKey();
+            selectedDate = REAL_TODAY;
+            document.getElementById('mock-date').value = REAL_TODAY;
+
+            applyTheme();
+            swSelectPrimary('physics');
+            updateManzilMeter();
+            renderDisciplineSummaryStrip();
+            renderCalendar();
+            updatePomoUI();
+            updateLiveCounters();
+            setInterval(updateLiveCounters, 1000);
+        };
+    </script>
 </body>
 </html>
